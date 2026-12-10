@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Bhakti Beats</title>
+  <meta name="description" content="Offline rhythm player and metronome for mridanga and kartal.">
+
+  <!-- PWA -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <meta name="theme-color" content="#5a2a6e">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+
+  <!-- iOS -->
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-title" content="Bhakti Beats">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+  <link rel="stylesheet" href="./vendor/bootstrap/css/bootstrap.min.css">
+  <link rel="stylesheet" href="./css/app.css">
+</head>
+<body>
+  <!-- Shown when the browser does not meet the minimum requirements (see js/compat.js). -->
+  <div id="unsupported" class="unsupported" hidden>
+    <div class="container py-4">
+      <h1>Bhakti Beats</h1>
+      <p><strong>Your browser is not supported.</strong></p>
+      <p>Bhakti Beats needs iOS / iPadOS 16.4 or newer (Safari) or a current version of Chrome on Android.</p>
+      <p id="unsupported-details" class="text-sm"></p>
+    </div>
+  </div>
+
+  <main id="app" class="container py-4">
+    <h1>Bhakti Beats</h1>
+
+    <div id="warnings" class="vstack gap-2 my-3"></div>
+
+    <button type="button" id="play-toggle" class="btn-solid theme-primary btn-lg"
+            data-bs-toggle="button" aria-pressed="false" disabled>
+      Loading sounds…
+    </button>
+
+    <p id="offline-status" class="text-sm mt-3" role="status"></p>
+  </main>
+
+  <!-- Update banner (see js/sw-register.js) -->
+  <div id="update-banner" class="update-banner" hidden>
+    <div class="alert theme-info hstack gap-2" role="alert">
+      <span class="me-auto">A new version of Bhakti Beats is available.</span>
+      <button type="button" id="update-later" class="btn-outline theme-secondary">Later</button>
+      <button type="button" id="update-now" class="btn-solid theme-primary">Update now</button>
+    </div>
+  </div>
+
+  <!-- Browsers without ES module support run only this script. -->
+  <script nomodule>
+    document.getElementById('app').hidden = true;
+    document.getElementById('unsupported').hidden = false;
+  </script>
+  <noscript>
+    <p class="container">Bhakti Beats needs JavaScript.</p>
+  </noscript>
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
