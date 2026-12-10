@@ -1,0 +1,11 @@
+# Always use LF line endings, also on Windows.
+# Keeps file contents (and thus the Workbox revisions in docs/sw.js) identical
+# on every machine, so users never re-download unchanged files after an update.
+* text=auto eol=lf
+
+# Binary files: never touch
+*.wav binary
+*.png binary
+*.ico binary
+*.jpg binary
+*.webp binary
