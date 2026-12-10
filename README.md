@@ -12,7 +12,7 @@ Concept and decisions: [CONCEPT.md](CONCEPT.md)
 |---|---|
 | `app/` | Source code of the app – edit here |
 | `docs/` | Build output, published by GitHub Pages – do not edit by hand |
-| `sources/` | Original sound files, not published |
+| `sources/` | Local working material (original sounds, UI design F3e, original logo/icons) – not in git, not published |
 | `scripts/` | `build.mjs` (production build), `vendor.mjs` (copies Bootstrap to `app/vendor/`) |
 
 ## Development

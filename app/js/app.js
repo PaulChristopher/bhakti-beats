@@ -1,10 +1,11 @@
 // Bhakti Beats – entry point.
 //
 // Bootstrap is imported first: its click handler for data-bs-toggle="button"
-// is registered on the document before ours, so our handler sees the new state.
+// is registered on the document before ours, so our handlers see the new state.
 import '../vendor/bootstrap/js/bootstrap.bundle.min.js';
 
 import { checkCompatibility } from './compat.js';
+import { setupInstallHint } from './install-hint.js';
 import { registerServiceWorker } from './sw-register.js';
 import { keepScreenAwake } from './wake-lock.js';
 import { AudioEngine } from './audio-engine.js';
@@ -26,14 +27,26 @@ const elements = {
   unsupported: document.getElementById('unsupported'),
   unsupportedDetails: document.getElementById('unsupported-details'),
   warnings: document.getElementById('warnings'),
-  playToggle: document.getElementById('play-toggle'),
   offlineStatus: document.getElementById('offline-status'),
+  installBanner: document.getElementById('install-banner'),
+  installText: document.getElementById('install-text'),
+  installLater: document.getElementById('install-later'),
+  installNow: document.getElementById('install-now'),
   updateBanner: document.getElementById('update-banner'),
   updateNow: document.getElementById('update-now'),
   updateLater: document.getElementById('update-later'),
 };
 
+// Registered right away, so that "beforeinstallprompt" is not missed.
+const installHint = setupInstallHint({
+  banner: elements.installBanner,
+  text: elements.installText,
+  later: elements.installLater,
+  install: elements.installNow,
+});
+
 function showUnsupported(missing) {
+  installHint.suppress();
   elements.app.hidden = true;
   elements.unsupported.hidden = false;
   elements.unsupportedDetails.textContent = `Missing: ${missing.join(', ')}.`;
@@ -47,10 +60,6 @@ function showWarnings(warnings) {
     alert.textContent = text;
     elements.warnings.append(alert);
   }
-}
-
-function setButtonLabel(playing) {
-  elements.playToggle.textContent = playing ? 'Stop' : 'Play';
 }
 
 async function main() {
@@ -73,6 +82,8 @@ async function main() {
       elements.offlineStatus.textContent = 'Ready for offline use.';
     },
     onUpdateReady: (applyUpdate) => {
+      // The update banner takes precedence over the install hint.
+      installHint.suppress();
       elements.updateBanner.hidden = false;
       elements.updateNow.onclick = () => {
         player.stop();
@@ -103,25 +114,11 @@ async function main() {
     player.setRhythm(await loadRhythm(RHYTHM_URL, (name) => engine.hasSound(name)));
   } catch (error) {
     console.error(error);
-    elements.playToggle.textContent = 'Could not load sounds';
+    showWarnings(['Could not load the sounds. Please reload the app.']);
     return;
   }
 
-  setButtonLabel(false);
-  elements.playToggle.disabled = false;
-
-  // Bootstrap toggles .active and aria-pressed before this handler runs (see import above).
-  document.addEventListener('click', async (event) => {
-    if (!event.target.closest('#play-toggle')) return;
-    const pressed = elements.playToggle.getAttribute('aria-pressed') === 'true';
-    if (pressed) {
-      await engine.unlock();
-      player.start();
-    } else {
-      player.stop();
-    }
-    setButtonLabel(pressed);
-  });
+  // The controls (pads, Play/Stop, tempo) are connected to the player in the next step.
 }
 
 main();

@@ -1,36 +1,723 @@
-/* Bhakti Beats – app styles. The real design follows in a later step. */
+/* Bhakti Beats – app styles (design F3e, see CONCEPT.md section 5b).
+ *
+ * Bootstrap puts all its styles into cascade layers (@layer). The rules in this
+ * file are not in a layer and therefore always win, without !important.
+ * Sizes are CSS pixels, taken from the design (artboard 390 × 844).
+ */
+
+/* ---------- Fonts (local, SIL Open Font License, see assets/fonts/) ---------- */
+
+@font-face {
+  font-family: 'Fraunces';
+  font-style: normal;
+  font-weight: 500 600;
+  font-display: swap;
+  src: url('../assets/fonts/fraunces-latin.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Nunito Sans';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('../assets/fonts/nunito-sans-latin.woff2') format('woff2');
+}
+
+/* ---------- Design tokens ---------- */
+
+:root {
+  --bb-cream: #FBF1E3;
+  --bb-cream-light: #FFF8EE;
+  --bb-sand: #F4E0C2;
+  --bb-sand-light: #E6CFAE;
+  --bb-sand-gold: #DDBF93;
+  --bb-aubergine: #3A2433;
+  --bb-plum: #6E4F58;
+  --bb-saffron: #F2B44D;
+  --bb-terracotta: #B8482A;
+  --bb-lapis: #3447A8;
+  --bb-glow: rgba(88, 112, 221, 0.85);
+  --bb-leaving-bg: #D9CFBF;
+  --bb-leaving-fg: #5E5046;
+  --bb-white: #FFFFFF;
+  --bb-blush: #E9B79A;   /* petal tips (see #bb-petal-blush in index.html) */
+  --bb-vein: #C9A774;    /* centre vein of the petals */
+  --bb-focus: var(--bb-terracotta); /* keyboard focus outline everywhere */
+
+  --bb-font-serif: 'Fraunces', Georgia, serif;
+  --bb-font-sans: 'Nunito Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  --bb-page-x: 20px;
+  --bb-tap: 48px;
+}
+
+/* ---------- Base ---------- */
 
 [hidden] {
   display: none !important;
 }
 
+html {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+html,
 body {
-  padding-bottom: env(safe-area-inset-bottom);
+  height: 100%;
+  overscroll-behavior: none;
 }
 
-.unsupported {
-  position: fixed;
+body {
+  margin: 0;
+  background-color: var(--bb-cream);
+  color: var(--bb-aubergine);
+  font-family: var(--bb-font-sans);
+}
+
+button,
+select,
+input {
+  touch-action: manipulation;
+}
+
+:is(.bb-page, .bb-banner) :is(button, select):focus-visible {
+  outline: 3px solid var(--bb-focus);
+  outline-offset: 2px;
+}
+
+/* ---------- Page layout: fixed column, only the pad list scrolls ---------- */
+
+.bb-page {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+  max-width: 480px;
+  height: 100vh;
+  height: 100dvh;
+  margin: 0 auto;
+  padding:
+    calc(16px + env(safe-area-inset-top))
+    var(--bb-page-x)
+    calc(24px + env(safe-area-inset-bottom));
+  overflow: hidden;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.bb-page > * {
+  flex: none;
+}
+
+.bb-warnings {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bb-warnings:empty,
+.bb-status:empty {
+  display: none;
+}
+
+.bb-warnings .alert {
+  margin: 0;
+}
+
+.bb-status {
+  margin: -6px 0 0;
+  font-size: 12px;
+  line-height: 1.3;
+  color: var(--bb-plum);
+  text-align: center;
+}
+
+/* ---------- Header ---------- */
+
+.bb-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 52px;
+}
+
+.bb-menu-button {
+  width: var(--bb-tap);
+  height: var(--bb-tap);
+  padding: 0;
+  color: var(--bb-aubergine);
+  background-color: var(--bb-sand);
+  border: 0;
+  border-radius: 14px;
+}
+
+.bb-menu-button.show {
+  color: var(--bb-aubergine);
+  background-color: var(--bb-sand-light);
+}
+
+.bb-menu-list {
+  --bs-menu-min-width: 14rem;
+  --bs-menu-padding-x: 6px;
+  --bs-menu-padding-y: 6px;
+  --bs-menu-bg: var(--bb-cream-light);
+  --bs-menu-color: var(--bb-aubergine);
+  --bs-menu-border-width: 2px;
+  --bs-menu-border-color: var(--bb-aubergine);
+  --bs-menu-border-radius: 16px;
+  --bs-menu-box-shadow: 0 8px 24px rgba(58, 36, 51, 0.18);
+  --bs-menu-font-size: 17px;
+  --bs-menu-item-padding-x: 14px;
+  --bs-menu-item-padding-y: 10px;
+  --bs-menu-item-border-radius: 10px;
+  --bs-menu-item-hover-bg: var(--bb-sand);
+  --bs-menu-item-focus-color: var(--bb-aubergine);
+  --bs-menu-item-focus-bg: var(--bb-sand);
+  --bs-menu-item-active-color: var(--bb-white);
+  --bs-menu-item-active-bg: var(--bb-terracotta);
+}
+
+.bb-menu-list .menu-item {
+  min-height: var(--bb-tap);
+  font-weight: 600;
+}
+
+.bb-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bb-title {
+  margin: 0;
+  font-family: var(--bb-font-serif);
+  font-weight: 600;
+  font-size: 25px;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  color: var(--bb-aubergine);
+}
+
+.bb-header-spacer {
+  width: var(--bb-tap);
+}
+
+/* ---------- Rhythm collection (Bootstrap combobox) ---------- */
+
+.bb-select-wrap {
+  position: relative;
+}
+
+.bb-select {
+  box-sizing: border-box;
+  display: flex;
+  width: 100%;
+  height: 52px;
+  padding: 0 14px 0 16px;
+  font-family: var(--bb-font-sans);
+  font-weight: 700;
+  font-size: 17px;
+  line-height: 1.2;
+  color: var(--bb-aubergine);
+  background-color: var(--bb-cream-light);
+  background-image: none;
+  border: 2px solid var(--bb-aubergine);
+  border-radius: 16px;
+  box-shadow: none;
+}
+
+/* No focus ring: the border turns terracotta while focused or open. */
+.bb-page .bb-select:focus,
+.bb-page .bb-select:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.bb-page .bb-select:focus-visible,
+.bb-select.show {
+  border-color: var(--bb-terracotta);
+  background-color: var(--bb-cream-light);
+}
+
+.bb-select .combobox-caret {
+  color: var(--bb-aubergine);
+}
+
+/* The list: same look as the header menu; sand for hover/press,
+   the chosen entry is bold with a check mark. */
+.bb-select-menu {
+  --bs-menu-min-width: 100%;
+  --bs-menu-max-height: 60dvh;
+  --bs-menu-item-active-color: var(--bb-aubergine);
+  --bs-menu-item-active-bg: var(--bb-sand);
+  --bs-menu-check-color: var(--bb-terracotta);
+}
+
+.bb-select-menu .menu-item.selected,
+.bb-select-menu .menu-item.selected:hover {
+  font-weight: 700;
+  background-color: var(--bb-sand-light);
+}
+
+.bb-page .bb-select-menu .menu-item:focus-visible {
+  outline: 3px solid var(--bb-focus);
+  outline-offset: -3px;
+}
+
+.bb-select-menu .menu-item-check {
+  align-self: center;
+  margin-block-start: 0;
+}
+
+/* ---------- Tempo field (lotus fan) ---------- */
+
+.bb-field {
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: calc(100% + 2 * var(--bb-page-x));
+  margin: 0 calc(-1 * var(--bb-page-x));
+  padding: 18px 0 16px;
+  overflow: hidden;
+  font-family: var(--bb-font-sans);
+  color: var(--bb-aubergine);
+  cursor: pointer;
+  background: var(--bb-sand);
+  border: 0;
+  border-top: 2px solid var(--bb-sand-gold);
+  border-bottom: 2px solid var(--bb-sand-gold);
+  border-radius: 0;
+}
+
+.bb-page .bb-field:focus-visible {
+  outline-offset: -4px;
+}
+
+/* Without position: relative on .bb-field this SVG would cover the whole page. */
+.bb-field > .bb-field-bg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.bb-field > :not(.bb-field-bg) {
+  position: relative;
+  z-index: 1;
+}
+
+.bb-stage {
+  display: block;
+  flex: none;
+  width: 390px;
+  height: 114px;
+  /* Clip only at the bottom (lower half of the sun). Upwards and sideways the
+     glow of a lit petal may overflow into the field padding (18 px on top). */
+  overflow: visible;
+  clip-path: inset(-18px -200px 0 -200px);
+}
+
+.bb-sun {
+  position: absolute;
+  left: 50%;
+  bottom: -52px;
+  width: 104px;
+  height: 104px;
+  margin-left: -52px;
+  border-radius: 50%;
+  background: var(--bb-cream);
+}
+
+.bb-fan {
+  position: absolute;
   inset: 0;
-  z-index: 2000;
-  background: #fff;
-  overflow: auto;
+  transform: scaleX(1.3);
+  transform-origin: 50% 100%;
 }
 
-.update-banner {
+.bb-petal-wrap {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 34px;
+  height: 114px;
+  margin-left: -17px;
+  transform: rotate(var(--r));
+  transform-origin: 50% 100%;
+}
+
+/* Lotus petal seen from the side: middle petals long, outer ones shorter
+   (height and top are set per petal in index.html), so the outline forms a cup.
+   The body takes its colour from the svg's fill, which the beat animation changes. */
+.bb-petal {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: visible;
+  fill: var(--bb-sand-gold);
+  transform-origin: 50% 100%;
+}
+
+.bb-petal-tip {
+  fill: url(#bb-petal-blush);
+}
+
+.bb-petal-vein {
+  fill: none;
+  stroke: var(--bb-vein);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.bb-tempo {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  color: var(--bb-aubergine);
+}
+
+.bb-tempo-value {
+  font-family: var(--bb-font-serif);
+  font-weight: 600;
+  font-size: 34px;
+  line-height: 1;
+}
+
+.bb-tempo-unit {
+  font-weight: 700;
+  font-size: 12px;
+  line-height: 1;
+  letter-spacing: 0.16em;
+}
+
+.bb-field-hint {
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 1.3;
+  color: var(--bb-plum);
+}
+
+/* Beat animation: --beat = 60 / BPM seconds. One petal lights up per beat,
+   from left to right; the tempo number blinks on every beat. */
+@keyframes bb-petal8 {
+  0% {
+    fill: var(--bb-lapis);
+    filter: drop-shadow(0 0 7px var(--bb-glow));
+    transform: scale(1.1);
+  }
+  12.5%,
+  100% {
+    fill: var(--bb-sand-gold);
+    filter: none;
+    transform: scale(1);
+  }
+}
+
+@keyframes bb-petal8-calm {
+  0% { fill: var(--bb-lapis); }
+  12.5%,
+  100% { fill: var(--bb-sand-gold); }
+}
+
+/* Tip and vein fade out while the petal is lit, so it glows in pure lapis. */
+@keyframes bb-petal8-detail {
+  0% { opacity: 0; }
+  12.5%,
+  100% { opacity: 1; }
+}
+
+@keyframes bb-number-blink {
+  0%,
+  49.9% { color: var(--bb-lapis); }
+  50%,
+  100% { color: var(--bb-aubergine); }
+}
+
+.bb-field.run .bb-petal {
+  animation: bb-petal8 calc(var(--beat) * 8) linear calc(var(--beat) * var(--i)) infinite;
+}
+
+.bb-field.run .bb-petal-tip,
+.bb-field.run .bb-petal-vein {
+  animation: bb-petal8-detail calc(var(--beat) * 8) linear calc(var(--beat) * var(--i)) infinite;
+}
+
+.bb-field.run .bb-tempo {
+  animation: bb-number-blink var(--beat) linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bb-field.run .bb-petal {
+    animation-name: bb-petal8-calm;
+  }
+}
+
+/* ---------- Tempo slider ---------- */
+
+.bb-tempo-control {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 48px;
+}
+
+.bb-round {
+  flex: none;
+  width: var(--bb-tap);
+  height: var(--bb-tap);
+  padding: 0;
+  font-family: var(--bb-font-sans);
+  font-weight: 700;
+  font-size: 28px;
+  line-height: 1;
+  color: var(--bb-aubergine);
+  background-color: transparent;
+  border: 2px solid var(--bb-aubergine);
+  border-radius: 50%;
+}
+
+.bb-round:active {
+  color: var(--bb-aubergine);
+  background-color: var(--bb-sand);
+  border-color: var(--bb-aubergine);
+}
+
+.bb-range {
+  flex: 1 1 auto;
+  min-width: 0;
+  --bs-range-track-height: 8px;
+  --bs-range-track-bg: var(--bb-sand-light);
+  --bs-range-track-fill-bg: var(--bb-terracotta);
+  --bs-range-track-border-radius: 4px;
+  --bs-range-track-box-shadow: none;
+  --bs-range-thumb-width: 30px;
+  --bs-range-thumb-bg: var(--bb-cream);
+  --bs-range-thumb-active-bg: var(--bb-sand);
+  --bs-range-thumb-border: 4px solid var(--bb-aubergine);
+  --bs-range-thumb-box-shadow: none;
+}
+
+.bb-range .form-range-input:hover::-webkit-slider-thumb {
+  outline: none;
+}
+
+.bb-range .form-range-input:focus-visible::-webkit-slider-thumb {
+  outline: 3px solid var(--bb-focus);
+  outline-offset: 2px;
+}
+
+.bb-range .form-range-input:focus-visible::-moz-range-thumb {
+  outline: 3px solid var(--bb-focus);
+  outline-offset: 2px;
+}
+
+/* ---------- Play / Stop bar ---------- */
+
+.bb-transport {
+  width: 100%;
+  height: 52px;
+  padding: 0 20px;
+  font-family: var(--bb-font-sans);
+  font-weight: 700;
+  font-size: 18px;
+  line-height: 1;
+  color: var(--bb-white);
+  background-color: var(--bb-terracotta);
+  border: 0;
+  border-radius: 26px;
+}
+
+.bb-transport.active {
+  color: var(--bb-cream);
+  background-color: var(--bb-aubergine);
+}
+
+.bb-when-stopped,
+.bb-when-playing {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.bb-transport.active .bb-when-stopped,
+.bb-transport:not(.active) .bb-when-playing {
+  display: none;
+}
+
+/* ---------- Rhythm pads ---------- */
+
+.bb-page > .bb-pads {
+  flex: 1 1 auto;
+}
+
+.bb-pads {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 112px;
+  align-content: start;
+  gap: 12px;
+  min-height: 0;
+  /* Room for the ring of the active pad. */
+  margin: -6px;
+  padding: 6px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: var(--bb-terracotta) transparent;
+}
+
+.bb-pad {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 2px;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 14px 16px;
+  font-family: var(--bb-font-sans);
+  text-align: left;
+  white-space: normal;
+  color: var(--bb-aubergine);
+  background-color: var(--bb-saffron);
+  border: 0;
+  border-radius: 24px;
+  box-shadow: none;
+}
+
+.bb-pad-name {
+  font-weight: 700;
+  font-size: 19px;
+  line-height: 1.15;
+}
+
+.bb-pad-info {
+  font-weight: 600;
+  font-size: 13px;
+  line-height: 1.2;
+}
+
+.bb-pad.active {
+  color: var(--bb-white);
+  background-color: var(--bb-terracotta);
+  box-shadow: 0 0 0 3px var(--bb-cream), 0 0 0 6px var(--bb-terracotta);
+}
+
+/* Pad that stops at the end of the current cycle. */
+.bb-pad.is-leaving {
+  color: var(--bb-leaving-fg);
+  background-color: var(--bb-leaving-bg);
+  box-shadow: none;
+}
+
+.bb-page .bb-pad.active:focus-visible {
+  outline-offset: 8px;
+}
+
+/* ---------- Banners (install hint, update) ---------- */
+
+.bb-banner {
   position: fixed;
   left: 0;
   right: 0;
   bottom: 0;
   z-index: 1050;
-  padding: 0.75rem;
-  padding-bottom: calc(0.75rem + env(safe-area-inset-bottom));
+  padding: 12px;
+  padding-bottom: calc(12px + env(safe-area-inset-bottom));
 }
 
-.update-banner .alert {
-  max-width: 40rem;
+.bb-banner .alert {
+  max-width: 456px;
   margin: 0 auto;
+  font-family: var(--bb-font-sans);
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--bb-aubergine);
+  background-color: var(--bb-cream-light);
+  border: 2px solid var(--bb-aubergine);
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgba(58, 36, 51, 0.18);
 }
 
-#play-toggle {
-  min-width: 10rem;
+.bb-banner .btn-solid,
+.bb-banner .btn-outline {
+  flex: none;
+  min-height: 40px;
+  font-weight: 700;
+  border-radius: 20px;
+}
+
+.bb-banner .btn-solid {
+  color: var(--bb-white);
+  background-color: var(--bb-terracotta);
+  border-color: var(--bb-terracotta);
+}
+
+.bb-banner .btn-outline {
+  color: var(--bb-aubergine);
+  background-color: transparent;
+  border: 2px solid var(--bb-aubergine);
+}
+
+/* ---------- Not supported / portrait only ---------- */
+
+.unsupported {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: var(--bb-cream);
+  overflow: auto;
+}
+
+.rotate-hint {
+  display: none;
+}
+
+/* Phones held in landscape (tablets have enough height and keep working). */
+@media (orientation: landscape) and (max-height: 500px) {
+  .rotate-hint {
+    position: fixed;
+    inset: 0;
+    z-index: 1900;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 24px;
+    color: var(--bb-aubergine);
+    background: var(--bb-cream);
+    text-align: center;
+  }
+
+  .rotate-hint p {
+    margin: 0;
+    font-weight: 700;
+    font-size: 18px;
+  }
+
+  /* Hidden, but still running: a playing rhythm continues. */
+  .bb-page,
+  .bb-banner {
+    visibility: hidden;
+  }
 }

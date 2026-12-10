@@ -31,7 +31,7 @@ const { count, size, warnings } = await injectManifest({
   swSrc: join(appDir, 'sw.js'),
   swDest: join(docsDir, 'sw.js'),
   globDirectory: docsDir,
-  globPatterns: ['**/*.{html,js,css,json,webmanifest,wav,png,svg,ico}'],
+  globPatterns: ['**/*.{html,js,css,json,webmanifest,wav,png,svg,ico,woff2}'],
   // The service worker itself and the Workbox runtime are stored by the browser
   // together with the service worker; source maps are not needed offline.
   globIgnores: ['sw.js', 'workbox/**', '**/*.map'],

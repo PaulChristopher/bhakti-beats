@@ -40,9 +40,7 @@ export function checkCompatibility() {
   if (isIOS() && !('audioSession' in navigator)) {
     warnings.push('Please turn off silent mode to hear the sounds.');
   }
-  if (isIOS() && !isStandalone()) {
-    warnings.push('For reliable offline use, add Bhakti Beats to your Home Screen: tap the Share button, then “Add to Home Screen”.');
-  }
+  // Install hint for the browser: see install-hint.js.
 
   return { missing, warnings };
 }

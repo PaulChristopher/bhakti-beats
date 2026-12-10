@@ -8,8 +8,11 @@
 
   <!-- PWA -->
   <link rel="manifest" href="./manifest.webmanifest">
-  <meta name="theme-color" content="#5a2a6e">
-  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <meta name="theme-color" content="#FBF1E3">
+  <link rel="icon" href="./icons/favicon.ico" sizes="any">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="./icons/favicon-16.png">
 
   <!-- iOS -->
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
@@ -17,6 +20,8 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
 
+  <link rel="preload" href="./assets/fonts/nunito-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./assets/fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./vendor/bootstrap/css/bootstrap.min.css">
   <link rel="stylesheet" href="./css/app.css">
 </head>
@@ -31,21 +36,168 @@
     </div>
   </div>
 
-  <main id="app" class="container py-4">
-    <h1>Bhakti Beats</h1>
+  <!-- Phones held in landscape (see css/app.css): the app only works in portrait. -->
+  <div class="rotate-hint">
+    <svg width="64" height="64" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="7" y="2.5" width="10" height="19" rx="2"/>
+      <path d="M11 18.5h2"/>
+      <path d="M20.5 9.5a9 9 0 0 0-3-5.5M20.5 9.5l.3-2.6M20.5 9.5l-2.5-.6"/>
+    </svg>
+    <p>Please rotate your device to portrait.</p>
+  </div>
 
-    <div id="warnings" class="vstack gap-2 my-3"></div>
+  <main id="app" class="bb-page">
+    <div id="warnings" class="bb-warnings"></div>
 
-    <button type="button" id="play-toggle" class="btn-solid theme-primary btn-lg"
-            data-bs-toggle="button" aria-pressed="false" disabled>
-      Loading sounds…
+    <!-- Header -->
+    <header class="bb-header">
+      <div class="bb-menu">
+        <button type="button" class="btn-icon bb-menu-button" data-bs-toggle="menu" aria-expanded="false" aria-label="Open menu">
+          <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+            <path d="M4 6.5h16M4 12h16M4 17.5h16"/>
+          </svg>
+        </button>
+        <div class="menu bb-menu-list">
+          <button type="button" class="menu-item" data-action="about">About…</button>
+          <button type="button" class="menu-item" data-action="report">Report a problem…</button>
+          <button type="button" class="menu-item" data-action="donate">Donate</button>
+        </div>
+      </div>
+      <div class="bb-brand">
+        <svg class="bb-logo" width="38" height="38" viewBox="0 0 40 40" aria-hidden="true">
+          <g fill="#B8482A">
+            <path d="M20 5C26.5 12 26.5 22 20 30C13.5 22 13.5 12 20 5Z"/>
+            <path d="M20 30C13 28 8 22 8 14C14 15 19 20 20 30Z" opacity=".75"/>
+            <path d="M20 30C27 28 32 22 32 14C26 15 21 20 20 30Z" opacity=".75"/>
+          </g>
+          <path d="M7 33C14 37 26 37 33 33" stroke="#B8482A" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+        </svg>
+        <h1 class="bb-title">Bhakti Beats</h1>
+      </div>
+      <div class="bb-header-spacer" aria-hidden="true"></div>
+    </header>
+
+    <!-- Rhythm collection (Bootstrap combobox instead of a native select) -->
+    <div class="bb-select-wrap">
+      <span id="collection-label" class="visually-hidden">Rhythm collection</span>
+      <button type="button" id="collection" class="form-control combobox-toggle bb-select" data-bs-toggle="combobox"
+              aria-labelledby="collection-label collection-value">
+        <span id="collection-value" class="combobox-value"></span>
+        <svg class="combobox-caret" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 9l6 6 6-6"/>
+        </svg>
+      </button>
+      <div class="menu bb-menu-list bb-select-menu">
+        <button type="button" class="menu-item selected" data-bs-value="kirtan-classic">Kirtan Classic<svg class="menu-item-check" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+        <button type="button" class="menu-item" data-bs-value="kirtan-slow">Kirtan Slow<svg class="menu-item-check" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+        <button type="button" class="menu-item" data-bs-value="festival-kirtan">Festival Kirtan<svg class="menu-item-check" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+      </div>
+    </div>
+
+    <!-- Tempo field: tap in time to set the tempo. The class "run" starts the beat animation. -->
+    <button type="button" id="tempo-field" class="bb-field" style="--beat: 0.556s"
+            aria-label="Set tempo: tap the field in time, currently 108 BPM">
+      <!-- Background: fine lattice pattern (jali), faded out behind the fan and the tempo number. -->
+      <svg class="bb-field-bg" viewBox="0 0 390 170" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs>
+          <pattern id="bb-jali" width="26" height="26" patternUnits="userSpaceOnUse">
+            <path d="M13 3L23 13L13 23L3 13Z" fill="none" stroke="#DDBF93" stroke-width="1.2"/>
+            <circle cx="13" cy="13" r="2.4" fill="#DDBF93"/>
+            <circle cx="0" cy="0" r="1.6" fill="#E6CFAE"/>
+            <circle cx="26" cy="0" r="1.6" fill="#E6CFAE"/>
+            <circle cx="0" cy="26" r="1.6" fill="#E6CFAE"/>
+            <circle cx="26" cy="26" r="1.6" fill="#E6CFAE"/>
+          </pattern>
+          <radialGradient id="bb-jali-fade" cx=".5" cy=".752" r=".62">
+            <stop offset="0" stop-color="#F4E0C2" stop-opacity="1"/>
+            <stop offset=".55" stop-color="#F4E0C2" stop-opacity=".85"/>
+            <stop offset="1" stop-color="#F4E0C2" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="bb-glow" cx=".5" cy=".5" r=".5">
+            <stop offset="0" stop-color="#FFF8EE" stop-opacity=".95"/>
+            <stop offset=".6" stop-color="#FBF1E3" stop-opacity=".6"/>
+            <stop offset="1" stop-color="#F4E0C2" stop-opacity="0"/>
+          </radialGradient>
+          <!-- Terracotta blush at the petal tips (used by .bb-petal-tip). -->
+          <linearGradient id="bb-petal-blush" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#E9B79A"/>
+            <stop offset=".45" stop-color="#E9B79A" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <rect width="390" height="170" fill="#F4E0C2"/>
+        <rect width="390" height="170" fill="url(#bb-jali)" opacity=".85"/>
+        <rect width="390" height="170" fill="url(#bb-jali-fade)"/>
+        <ellipse cx="195" cy="127.8" rx="110" ry="70" fill="url(#bb-glow)"/>
+      </svg>
+      <span class="bb-stage">
+        <span class="bb-sun"></span>
+        <span class="bb-fan">
+            <span class="bb-petal-wrap" style="--r:-80deg;--i:0"><svg class="bb-petal" style="top:20px" viewBox="0 0 40 96" preserveAspectRatio="none" width="34" height="44" aria-hidden="true"><path d="M20 1C27 14 37 38 36 62C35 82 28 94 20 95C12 94 5 82 4 62C3 38 13 14 20 1Z"/><path class="bb-petal-tip" d="M20 1C27 14 37 38 36 62C35 82 28 94 20 95C12 94 5 82 4 62C3 38 13 14 20 1Z"/><path class="bb-petal-vein" d="M20 12V86"/></svg></span>
+            <span class="bb-petal-wrap" style="--r:-57.14deg;--i:1"><svg class="bb-petal" style="top:11px" viewBox="0 0 40 96" preserveAspectRatio="none" width="34" height="53" aria-hidden="true"><path d="M20 1C27 14 37 38 36 62C35 82 28 94 20 95C12 94 5 82 4 62C3 38 13 14 20 1Z"/><path class="bb-petal-tip" d="M20 1C27 14 37 38 36 62C35 82 28 94 20 95C12 94 5 82 4 62C3 38 13 14 20 1Z"/><path class="bb-petal-vein" d="M20 12V86"/></svg></span>
+            <span class="bb-petal-wrap" style="--r:-34.29deg;--i:2"><svg class="bb-petal" style="top:4px" viewBox="0 0 40 96" preserveAspectRatio="none" width="34" height="60" aria-hidden="true"><path d="M20 1C27 14 37 38 36 62C35 82 28 94 20 95C12 94 5 82 4 62C3 38 13 14 20 1Z"/><path class="bb-petal-tip" d="M20 1C27 14 37 38 36 62C35 82 28 94 20 95C12 94 5 82 4 62C3 38 13 14 20 1Z"/><path class="bb-petal-vein" d="M20 12V86"/></svg></span>
+            <span class="bb-petal-wrap" style="--r:-11.43deg;--i:3"><svg class="bb-petal" style="top:0px" viewBox="0 0 40 96" preserveAspectRatio="none" width="34" height="64" aria-hidden="true"><path d="M20 1C27 14 37 38 36 62C35 82 28 94 20 95C12 94 5 82 4 62C3 38 13 14 20 1Z"/><path class="bb-petal-tip" d="M20 1C27 14 37 38 36 62C35 82 28 94 20 95C12 94 5 82 4 62C3 38 13 14 20 1Z"/><path class="bb-petal-vein" d="M20 12V86"/></svg></span>
+            <span class="bb-petal-wrap" style="--r:11.43deg;--i:4"><svg class="bb-petal" style="top:0px" viewBox="0 0 40 96" preserveAspectRatio="none" width="34" height="64" aria-hidden="true"><path d="M20 1C27 14 37 38 36 62C35 82 28 94 20 95C12 94 5 82 4 62C3 38 13 14 20 1Z"/><path class="bb-petal-tip" d="M20 1C27 14 37 38 36 62C35 82 28 94 20 95C12 94 5 82 4 62C3 38 13 14 20 1Z"/><path class="bb-petal-vein" d="M20 12V86"/></svg></span>
+            <span class="bb-petal-wrap" style="--r:34.29deg;--i:5"><svg class="bb-petal" style="top:4px" viewBox="0 0 40 96" preserveAspectRatio="none" width="34" height="60" aria-hidden="true"><path d="M20 1C27 14 37 38 36 62C35 82 28 94 20 95C12 94 5 82 4 62C3 38 13 14 20 1Z"/><path class="bb-petal-tip" d="M20 1C27 14 37 38 36 62C35 82 28 94 20 95C12 94 5 82 4 62C3 38 13 14 20 1Z"/><path class="bb-petal-vein" d="M20 12V86"/></svg></span>
+            <span class="bb-petal-wrap" style="--r:57.14deg;--i:6"><svg class="bb-petal" style="top:11px" viewBox="0 0 40 96" preserveAspectRatio="none" width="34" height="53" aria-hidden="true"><path d="M20 1C27 14 37 38 36 62C35 82 28 94 20 95C12 94 5 82 4 62C3 38 13 14 20 1Z"/><path class="bb-petal-tip" d="M20 1C27 14 37 38 36 62C35 82 28 94 20 95C12 94 5 82 4 62C3 38 13 14 20 1Z"/><path class="bb-petal-vein" d="M20 12V86"/></svg></span>
+            <span class="bb-petal-wrap" style="--r:80deg;--i:7"><svg class="bb-petal" style="top:20px" viewBox="0 0 40 96" preserveAspectRatio="none" width="34" height="44" aria-hidden="true"><path d="M20 1C27 14 37 38 36 62C35 82 28 94 20 95C12 94 5 82 4 62C3 38 13 14 20 1Z"/><path class="bb-petal-tip" d="M20 1C27 14 37 38 36 62C35 82 28 94 20 95C12 94 5 82 4 62C3 38 13 14 20 1Z"/><path class="bb-petal-vein" d="M20 12V86"/></svg></span>
+        </span>
+        <span class="bb-tempo">
+          <span id="tempo-value" class="bb-tempo-value">108</span>
+          <span class="bb-tempo-unit">BPM</span>
+        </span>
+      </span>
+      <span class="bb-field-hint">Tap here in time to set the tempo</span>
     </button>
 
-    <p id="offline-status" class="text-sm mt-3" role="status"></p>
+    <!-- Tempo slider -->
+    <div class="bb-tempo-control">
+      <button type="button" id="tempo-down" class="btn-outline btn-icon bb-round" aria-label="Slower">−</button>
+      <div class="form-range bb-range" style="--bs-range-fill: 0.34">
+        <input type="range" id="tempo-range" class="form-range-input" min="40" max="240" step="1" value="108" aria-label="Tempo in BPM">
+      </div>
+      <button type="button" id="tempo-up" class="btn-outline btn-icon bb-round" aria-label="Faster">+</button>
+    </div>
+
+    <!-- Play / Stop -->
+    <button type="button" id="transport" class="btn-solid bb-transport" data-bs-toggle="button" aria-pressed="false">
+      <span class="bb-when-stopped">
+        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M8 5.5v13l11-6.5z"/></svg>
+        Play
+      </span>
+      <span class="bb-when-playing">
+        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="2.5"/></svg>
+        Stop
+      </span>
+    </button>
+
+    <!-- Rhythm pads (placeholders; later generated from the rhythm data) -->
+    <div id="pads" class="bb-pads" role="group" aria-label="Rhythms">
+      <button type="button" class="btn-solid bb-pad" data-bs-toggle="button" aria-pressed="false"><span class="bb-pad-name">Kirtan Basic</span><span class="bb-pad-info">4 beats</span></button>
+      <button type="button" class="btn-solid bb-pad" data-bs-toggle="button" aria-pressed="false"><span class="bb-pad-name">Keherwa</span><span class="bb-pad-info">8 beats</span></button>
+      <button type="button" class="btn-solid bb-pad" data-bs-toggle="button" aria-pressed="false"><span class="bb-pad-name">Dadra</span><span class="bb-pad-info">6 beats</span></button>
+      <button type="button" class="btn-solid bb-pad" data-bs-toggle="button" aria-pressed="false"><span class="bb-pad-name">Ektal</span><span class="bb-pad-info">12 beats</span></button>
+      <button type="button" class="btn-solid bb-pad" data-bs-toggle="button" aria-pressed="false"><span class="bb-pad-name">Tintal</span><span class="bb-pad-info">16 beats</span></button>
+      <button type="button" class="btn-solid bb-pad" data-bs-toggle="button" aria-pressed="false"><span class="bb-pad-name">Jhaptal</span><span class="bb-pad-info">10 beats</span></button>
+      <button type="button" class="btn-solid bb-pad" data-bs-toggle="button" aria-pressed="false"><span class="bb-pad-name">Rupak</span><span class="bb-pad-info">7 beats</span></button>
+      <button type="button" class="btn-solid bb-pad" data-bs-toggle="button" aria-pressed="false"><span class="bb-pad-name">Dhamar</span><span class="bb-pad-info">14 beats</span></button>
+      <button type="button" class="btn-solid bb-pad" data-bs-toggle="button" aria-pressed="false"><span class="bb-pad-name">Kirtan Fast</span><span class="bb-pad-info">4 beats</span></button>
+      <button type="button" class="btn-solid bb-pad" data-bs-toggle="button" aria-pressed="false"><span class="bb-pad-name">Kirtan Festival</span><span class="bb-pad-info">8 beats</span></button>
+    </div>
+
+    <p id="offline-status" class="bb-status" role="status"></p>
   </main>
 
+  <!-- Install hint (see js/install-hint.js) -->
+  <div id="install-banner" class="bb-banner" hidden>
+    <div class="alert theme-info hstack gap-2" role="alert">
+      <span id="install-text" class="me-auto">Install Bhakti Beats for offline use.</span>
+      <button type="button" id="install-later" class="btn-outline theme-secondary">Not now</button>
+      <button type="button" id="install-now" class="btn-solid theme-primary" hidden>Install</button>
+    </div>
+  </div>
+
   <!-- Update banner (see js/sw-register.js) -->
-  <div id="update-banner" class="update-banner" hidden>
+  <div id="update-banner" class="bb-banner" hidden>
     <div class="alert theme-info hstack gap-2" role="alert">
       <span class="me-auto">A new version of Bhakti Beats is available.</span>
       <button type="button" id="update-later" class="btn-outline theme-secondary">Later</button>

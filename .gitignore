@@ -1,3 +1,6 @@
 node_modules/
 .DS_Store
 Thumbs.db
+
+# Working material (design drafts, original sounds/icons) – local only, not in git
+sources/
