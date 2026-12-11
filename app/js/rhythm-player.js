@@ -1,6 +1,8 @@
 // Plays a rhythm in a loop with exact timing ("lookahead scheduler"):
-// a timer runs every 25 ms and schedules every hit of the next 100 ms on the
-// AudioContext clock. Short delays of the main thread do not affect the timing.
+// a timer runs every 25 ms and schedules every hit of the next 150 ms on the
+// AudioContext clock. Delays of the main thread shorter than that do not affect
+// the timing. If the timer stalls longer, hits that are already late are skipped
+// (not played at once in a burst); the rhythm continues on its grid.
 // See CONCEPT.md, section 10.
 //
 // At the end of each cycle the player looks at `next`:
@@ -15,7 +17,9 @@
 // Each anchor is also kept as a "segment" for the display (beatAt()).
 
 const TIMER_INTERVAL_MS = 25;
-const LOOKAHEAD_S = 0.1;
+const LOOKAHEAD_S = 0.15;
+/** A hit more than this behind the audio clock is skipped instead of played late. */
+const LATE_TOLERANCE_S = 0.02;
 const START_DELAY_S = 0.05;
 const STOP_FADE_S = 0.03;
 /** Segments older than this (behind the audio clock) are dropped. */
@@ -66,7 +70,7 @@ export class RhythmPlayer {
 
   /**
    * Sets the tempo. While playing, it applies from the next hit that is not
-   * scheduled yet (at most 100 ms ahead).
+   * scheduled yet (at most 150 ms ahead).
    * @param {number} bpm – any value, not rounded
    */
   setBpm(bpm) {
@@ -178,9 +182,11 @@ export class RhythmPlayer {
       if (event) {
         const time = this.timeOf(event.position);
         if (time >= horizon) return;
-        for (const sound of event.sounds) {
-          this.engine.play(sound, time, this.output);
-          this.onHit?.(sound, time);
+        if (time >= now - LATE_TOLERANCE_S) {
+          for (const sound of event.sounds) {
+            this.engine.play(sound, time, this.output);
+            this.onHit?.(sound, time);
+          }
         }
         this.eventIndex += 1;
         continue;
