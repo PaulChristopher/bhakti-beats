@@ -1,0 +1,21 @@
+{
+  "meta": {
+    "name": "Kaharva",
+    "description": "8 matra tala",
+    "length": 8
+  },
+  "beats": {
+    "1": ["mridanga-dha"],
+    "2": ["mridanga-gha", "kartal-open"],
+    "2.5": ["kartal-open"],
+    "3": ["mridanga-na"],
+    "4": ["mridanga-ti", "kartal-open"],
+    "4.5": ["kartal-open"],
+    "5": ["mridanga-na"],
+    "6": ["mridanga-ka", "kartal-open"],
+    "6.5": ["kartal-open"],
+    "7": ["mridanga-dhin"],
+    "8": ["mridanga-na", "kartal-open"],
+    "8.5": ["kartal-open"]
+  }
+}

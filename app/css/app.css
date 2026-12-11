@@ -544,9 +544,17 @@ input {
   border-radius: 26px;
 }
 
+/* Playing: "Stop" (aubergine). Paused (.is-paused): "Resume" (terracotta).
+   Nothing selected: "Stop", disabled. */
 .bb-transport.active {
   color: var(--bb-cream);
   background-color: var(--bb-aubergine);
+}
+
+.bb-transport:disabled {
+  color: var(--bb-leaving-fg);
+  background-color: var(--bb-leaving-bg);
+  opacity: 1;
 }
 
 .bb-when-stopped,
@@ -556,8 +564,8 @@ input {
   gap: 10px;
 }
 
-.bb-transport.active .bb-when-stopped,
-.bb-transport:not(.active) .bb-when-playing {
+.bb-transport:not(.is-paused) .bb-when-stopped,
+.bb-transport.is-paused .bb-when-playing {
   display: none;
 }
 
@@ -627,6 +635,11 @@ input {
   color: var(--bb-leaving-fg);
   background-color: var(--bb-leaving-bg);
   box-shadow: none;
+}
+
+/* Pad that starts at the end of the current cycle. */
+.bb-pad.is-next {
+  box-shadow: inset 0 0 0 3px var(--bb-terracotta);
 }
 
 .bb-page .bb-pad.active:focus-visible {

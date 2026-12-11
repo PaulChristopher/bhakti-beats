@@ -1,0 +1,15 @@
+{
+  "meta": {
+    "name": "4-Beat Double-Off",
+    "description": "Double off-beat on 2 and 4",
+    "length": 4
+  },
+  "beats": {
+    "1": [],
+    "2": ["kartal-open"],
+    "2.5": ["kartal-open"],
+    "3": [],
+    "4": ["kartal-open"],
+    "4.5": ["kartal-open"]
+  }
+}

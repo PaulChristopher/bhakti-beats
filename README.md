@@ -13,12 +13,24 @@ Concept and decisions: [CONCEPT.md](CONCEPT.md)
 | `app/` | Source code of the app – edit here |
 | `docs/` | Build output, published by GitHub Pages – do not edit by hand |
 | `sources/` | Local working material (original sounds, UI design F3e, original logo/icons) – not in git, not published |
-| `scripts/` | `build.mjs` (production build), `vendor.mjs` (copies Bootstrap to `app/vendor/`) |
+| `scripts/` | `build.mjs` (production build), `rhythms-index.mjs` (checks the rhythms, writes `app/assets/rhythms/index.json`), `vendor.mjs` (copies Bootstrap to `app/vendor/`) |
 
 ## Development
 
 1. Open `app/index.html` with **Live Server** in VS Code.
 2. The service worker is not used on `localhost` / `127.0.0.1`, so changes are visible immediately.
+
+## Rhythm collections
+
+Each collection is a folder in `app/assets/rhythms/` named `<number> <Name>` (e.g. `3 Kirtan Simple`); the number sets the order in the list, only the name is shown. Inside are the rhythms as `<number>.json` (the number sets the order of the pads). Use sound names (e.g. `kartal-open`), not numbers.
+
+After adding or changing a collection or rhythm:
+
+```
+npm run rhythms
+```
+
+This checks all rhythm files and writes `app/assets/rhythms/index.json` (do not edit by hand). `npm run build` does this automatically and stops if a rhythm has errors. Publish as usual; installed apps then show the update banner.
 
 ## Test offline mode locally
 

@@ -87,11 +87,8 @@
           <path d="M6 9l6 6 6-6"/>
         </svg>
       </button>
-      <div class="menu bb-menu-list bb-select-menu">
-        <button type="button" class="menu-item selected" data-bs-value="kirtan-classic">Kirtan Classic<svg class="menu-item-check" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
-        <button type="button" class="menu-item" data-bs-value="kirtan-slow">Kirtan Slow<svg class="menu-item-check" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
-        <button type="button" class="menu-item" data-bs-value="festival-kirtan">Festival Kirtan<svg class="menu-item-check" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
-      </div>
+      <!-- Entries are generated from assets/rhythms/index.json (js/controls.js). -->
+      <div id="collection-menu" class="menu bb-menu-list bb-select-menu"></div>
     </div>
 
     <!-- Tempo field: tap in time to set the tempo. The class "run" starts the beat animation. -->
@@ -158,11 +155,11 @@
       <button type="button" id="tempo-up" class="btn-outline btn-icon bb-round" aria-label="Faster">+</button>
     </div>
 
-    <!-- Play / Stop -->
-    <button type="button" id="transport" class="btn-solid bb-transport" data-bs-toggle="button" aria-pressed="false">
+    <!-- Stop / Resume: only enabled while a rhythm is selected (js/controls.js). -->
+    <button type="button" id="transport" class="btn-solid bb-transport" disabled>
       <span class="bb-when-stopped">
         <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M8 5.5v13l11-6.5z"/></svg>
-        Play
+        Resume
       </span>
       <span class="bb-when-playing">
         <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="2.5"/></svg>
@@ -170,19 +167,8 @@
       </span>
     </button>
 
-    <!-- Rhythm pads (placeholders; later generated from the rhythm data) -->
-    <div id="pads" class="bb-pads" role="group" aria-label="Rhythms">
-      <button type="button" class="btn-solid bb-pad" data-bs-toggle="button" aria-pressed="false"><span class="bb-pad-name">Kirtan Basic</span><span class="bb-pad-info">4 beats</span></button>
-      <button type="button" class="btn-solid bb-pad" data-bs-toggle="button" aria-pressed="false"><span class="bb-pad-name">Keherwa</span><span class="bb-pad-info">8 beats</span></button>
-      <button type="button" class="btn-solid bb-pad" data-bs-toggle="button" aria-pressed="false"><span class="bb-pad-name">Dadra</span><span class="bb-pad-info">6 beats</span></button>
-      <button type="button" class="btn-solid bb-pad" data-bs-toggle="button" aria-pressed="false"><span class="bb-pad-name">Ektal</span><span class="bb-pad-info">12 beats</span></button>
-      <button type="button" class="btn-solid bb-pad" data-bs-toggle="button" aria-pressed="false"><span class="bb-pad-name">Tintal</span><span class="bb-pad-info">16 beats</span></button>
-      <button type="button" class="btn-solid bb-pad" data-bs-toggle="button" aria-pressed="false"><span class="bb-pad-name">Jhaptal</span><span class="bb-pad-info">10 beats</span></button>
-      <button type="button" class="btn-solid bb-pad" data-bs-toggle="button" aria-pressed="false"><span class="bb-pad-name">Rupak</span><span class="bb-pad-info">7 beats</span></button>
-      <button type="button" class="btn-solid bb-pad" data-bs-toggle="button" aria-pressed="false"><span class="bb-pad-name">Dhamar</span><span class="bb-pad-info">14 beats</span></button>
-      <button type="button" class="btn-solid bb-pad" data-bs-toggle="button" aria-pressed="false"><span class="bb-pad-name">Kirtan Fast</span><span class="bb-pad-info">4 beats</span></button>
-      <button type="button" class="btn-solid bb-pad" data-bs-toggle="button" aria-pressed="false"><span class="bb-pad-name">Kirtan Festival</span><span class="bb-pad-info">8 beats</span></button>
-    </div>
+    <!-- Rhythm pads: generated from the selected rhythm collection (js/controls.js). -->
+    <div id="pads" class="bb-pads" role="group" aria-label="Rhythms"></div>
 
     <p id="offline-status" class="bb-status" role="status"></p>
   </main>

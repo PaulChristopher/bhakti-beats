@@ -1,0 +1,12 @@
+{
+  "meta": {
+    "name": "3-Beat",
+    "description": "3-Beat Pattern",
+    "length": 3
+  },
+  "beats": {
+    "1": ["kartal-open"],
+    "2": ["kartal-closed"],
+    "3": ["kartal-closed"]
+  }
+}

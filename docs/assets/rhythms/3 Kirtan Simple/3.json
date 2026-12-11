@@ -1,0 +1,25 @@
+{
+  "meta": {
+    "name": "Bhajani",
+    "description": "8 matra tala",
+    "length": 8
+  },
+  "beats": {
+    "1": ["mridanga-dhin", "kartal-open"],
+    "1.5": [],
+    "2": ["mridanga-ta", "kartal-closed"],
+    "2.5": ["mridanga-dhin"],
+    "3": ["kartal-open"],
+    "3.5": ["mridanga-dhin"],
+    "4": ["mridanga-ta", "kartal-closed"],
+    "4.5": [],
+    "5": ["mridanga-ti", "kartal-open"],
+    "5.5": [],
+    "6": ["mridanga-ta", "kartal-closed"],
+    "6.5": ["mridanga-ti"],
+    "7": ["kartal-open"],
+    "7.5": ["mridanga-ti"],
+    "8": ["mridanga-ta", "kartal-closed"],
+    "8.5": []
+  }
+}

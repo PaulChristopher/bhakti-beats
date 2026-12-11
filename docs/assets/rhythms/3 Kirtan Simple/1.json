@@ -1,0 +1,17 @@
+{
+  "meta": {
+    "name": "Simple 2",
+    "description": "8 matra tala",
+    "length": 8
+  },
+  "beats": {
+    "1": ["mridanga-ta", "kartal-open"],
+    "2": [],
+    "3": ["kartal-closed"],
+    "4": ["mridanga-ka", "kartal-closed"],
+    "5": ["mridanga-ta", "kartal-open"],
+    "6": ["mridanga-gha"],
+    "7": ["mridanga-gha", "kartal-closed"],
+    "8": ["kartal-closed"]
+  }
+}

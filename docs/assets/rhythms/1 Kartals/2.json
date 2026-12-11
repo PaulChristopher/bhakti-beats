@@ -1,0 +1,17 @@
+{
+  "meta": {
+    "name": "4-Beat Fast",
+    "description": "Fast Beat",
+    "length": 4
+  },
+  "beats": {
+    "1": ["kartal-closed"],
+    "1.5": [],
+    "2": ["kartal-open"],
+    "2.5": ["kartal-open"],
+    "3": ["kartal-closed"],
+    "3.5": [],
+    "4": ["kartal-open"],
+    "4.5": ["kartal-open"]
+  }
+}

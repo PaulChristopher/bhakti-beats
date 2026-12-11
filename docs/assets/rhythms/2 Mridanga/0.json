@@ -1,0 +1,17 @@
+{
+  "meta": {
+    "name": "Simple",
+    "description": "8 matra tala",
+    "length": 8
+  },
+  "beats": {
+    "1": ["mridanga-ta"],
+    "2": [],
+    "3": [],
+    "4": ["mridanga-ka"],
+    "5": ["mridanga-ta"],
+    "6": ["mridanga-gha"],
+    "7": ["mridanga-gha"],
+    "8": []
+  }
+}

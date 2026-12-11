@@ -1,0 +1,13 @@
+{
+  "meta": {
+    "name": "4-Beat Accented",
+    "description": "Metronome",
+    "length": 4
+  },
+  "beats": {
+    "1": ["kartal-open"],
+    "2": ["kartal-closed"],
+    "3": ["kartal-closed"],
+    "4": ["kartal-closed"]
+  }
+}

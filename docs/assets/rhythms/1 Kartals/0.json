@@ -1,0 +1,13 @@
+{
+  "meta": {
+    "name": "4-Beat 1",
+    "description": "Open hit beat one",
+    "length": 4
+  },
+  "beats": {
+    "1": ["kartal-open"],
+    "2": [],
+    "3": [],
+    "4": []
+  }
+}

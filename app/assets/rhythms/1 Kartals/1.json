@@ -1,0 +1,13 @@
+{
+  "meta": {
+    "name": "4-Beat Slow",
+    "description": "Slow Beat",
+    "length": 4
+  },
+  "beats": {
+    "1": ["kartal-open"],
+    "2": [],
+    "3": ["kartal-closed"],
+    "4": ["kartal-closed"]
+  }
+}

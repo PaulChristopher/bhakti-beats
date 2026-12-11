@@ -1,9 +1,10 @@
 // Production build: app/ -> docs/ (served by GitHub Pages from main /docs).
 // See CONCEPT.md, section 8.
 //
-// 1. Copy app/ to docs/
-// 2. Copy the Workbox runtime to docs/workbox/
-// 3. Insert the list of all files with revisions into docs/sw.js
+// 1. Check all rhythms and write app/assets/rhythms/index.json (stops on errors)
+// 2. Copy app/ to docs/
+// 3. Copy the Workbox runtime to docs/workbox/
+// 4. Insert the list of all files with revisions into docs/sw.js
 import { cpSync, readdirSync, renameSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -12,6 +13,8 @@ import { copyWorkboxLibraries, injectManifest } from 'workbox-build';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const appDir = join(root, 'app');
 const docsDir = join(root, 'docs');
+
+await import('./rhythms-index.mjs');
 
 rmSync(docsDir, { recursive: true, force: true });
 cpSync(appDir, docsDir, { recursive: true });

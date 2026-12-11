@@ -1,0 +1,44 @@
+{
+  "banks": [
+    {
+      "folder": "0 Metronome",
+      "name": "Metronome",
+      "files": [
+        "0.json",
+        "1.json",
+        "2.json"
+      ]
+    },
+    {
+      "folder": "1 Kartals",
+      "name": "Kartals",
+      "files": [
+        "0.json",
+        "1.json",
+        "2.json",
+        "3.json",
+        "4.json"
+      ]
+    },
+    {
+      "folder": "2 Mridanga",
+      "name": "Mridanga",
+      "files": [
+        "0.json",
+        "1.json",
+        "2.json",
+        "3.json"
+      ]
+    },
+    {
+      "folder": "3 Kirtan Simple",
+      "name": "Kirtan Simple",
+      "files": [
+        "0.json",
+        "1.json",
+        "2.json",
+        "3.json"
+      ]
+    }
+  ]
+}

@@ -5,7 +5,8 @@
 
 /**
  * @typedef {{ position: number, sounds: string[] }} RhythmEvent
- * @typedef {{ name: string, description: string, length: number, events: RhythmEvent[] }} Rhythm
+ * @typedef {{ id: string, name: string, description: string, length: number, events: RhythmEvent[] }} Rhythm
+ * @typedef {{ folder: string, name: string, rhythms: Rhythm[] }} RhythmBank
  */
 
 /**
@@ -43,6 +44,7 @@ export function parseRhythm(json, isKnownSound) {
   events.sort((a, b) => a.position - b.position);
 
   return {
+    id: '',
     name: String(meta.name ?? ''),
     description: String(meta.description ?? ''),
     length,
@@ -59,4 +61,32 @@ export async function loadRhythm(url, isKnownSound) {
   const response = await fetch(url);
   if (!response.ok) throw new Error(`Could not load rhythm ${url} (${response.status})`);
   return parseRhythm(await response.json(), isKnownSound);
+}
+
+/**
+ * Loads all rhythm banks listed in index.json (written by scripts/rhythms-index.mjs).
+ * A rhythm that cannot be loaded is skipped with a warning.
+ * @param {URL} baseUrl – folder that contains index.json and the bank folders
+ * @param {(name: string) => boolean} isKnownSound
+ * @returns {Promise<RhythmBank[]>}
+ */
+export async function loadRhythmBanks(baseUrl, isKnownSound) {
+  const response = await fetch(new URL('index.json', baseUrl));
+  if (!response.ok) throw new Error(`Could not load the list of rhythms (${response.status})`);
+  const { banks } = await response.json();
+
+  return Promise.all(banks.map(async ({ folder, name, files }) => {
+    const rhythms = await Promise.all(files.map(async (file) => {
+      const url = new URL(`${encodeURIComponent(folder)}/${encodeURIComponent(file)}`, baseUrl);
+      try {
+        const rhythm = await loadRhythm(url, isKnownSound);
+        rhythm.id = `${folder}/${file}`;
+        return rhythm;
+      } catch (error) {
+        console.warn(`Rhythm "${folder}/${file}" is skipped:`, error);
+        return null;
+      }
+    }));
+    return { folder, name, rhythms: rhythms.filter(Boolean) };
+  }));
 }

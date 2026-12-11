@@ -1,0 +1,29 @@
+{
+  "meta": {
+    "name": "Daspahira",
+    "description": "16 matra tala",
+    "length": 16
+  },
+  "beats": {
+    "1": ["mridanga-dha"],
+    "2": [],
+    "3": ["mridanga-ti"],
+    "4": ["mridanga-ta"],
+    "5": ["mridanga-ta"],
+    "6": ["mridanga-ra"],
+    "6.5": ["mridanga-ti"],
+    "7": ["mridanga-ra"],
+    "7.5": ["mridanga-ti"],
+    "8": ["mridanga-ta"],
+    "9": ["mridanga-ka"],
+    "10": ["mridanga-ti"],
+    "10.5": ["mridanga-ka"],
+    "11": ["mridanga-ta"],
+    "11.5": ["mridanga-gha"],
+    "12": ["mridanga-dha"],
+    "13": ["mridanga-dhin"],
+    "14": ["mridanga-dha"],
+    "15": ["mridanga-dhin"],
+    "16": ["mridanga-dha"]
+  }
+}

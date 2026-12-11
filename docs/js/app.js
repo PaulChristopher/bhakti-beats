@@ -9,8 +9,9 @@ import { setupInstallHint } from './install-hint.js';
 import { registerServiceWorker } from './sw-register.js';
 import { keepScreenAwake } from './wake-lock.js';
 import { AudioEngine } from './audio-engine.js';
-import { loadRhythm } from './rhythm.js';
+import { loadRhythmBanks } from './rhythm.js';
 import { RhythmPlayer } from './rhythm-player.js';
+import { setupControls } from './controls.js';
 
 const SOUND_NAMES = [
   'mridanga-dha', 'mridanga-dhin', 'mridanga-ga', 'mridanga-gha', 'mridanga-gin',
@@ -19,8 +20,8 @@ const SOUND_NAMES = [
   'kartal-open', 'kartal-closed',
 ];
 const SOUNDS_URL = new URL('../assets/sounds/', import.meta.url);
-const RHYTHM_URL = new URL('../assets/rhythms/0.json', import.meta.url);
-const BPM = 80;
+const RHYTHMS_URL = new URL('../assets/rhythms/', import.meta.url);
+const BPM = 108; // fixed for now; the tempo controls follow later
 
 const elements = {
   app: document.getElementById('app'),
@@ -35,6 +36,11 @@ const elements = {
   updateBanner: document.getElementById('update-banner'),
   updateNow: document.getElementById('update-now'),
   updateLater: document.getElementById('update-later'),
+  collection: document.getElementById('collection'),
+  collectionValue: document.getElementById('collection-value'),
+  collectionMenu: document.getElementById('collection-menu'),
+  pads: document.getElementById('pads'),
+  transport: document.getElementById('transport'),
 };
 
 // Registered right away, so that "beforeinstallprompt" is not missed.
@@ -73,6 +79,7 @@ async function main() {
   const engine = new AudioEngine();
   const player = new RhythmPlayer(engine);
   player.bpm = BPM;
+  let controls = null;
 
   // Service worker and updates
   let offlineReady = false;
@@ -86,7 +93,8 @@ async function main() {
       installHint.suppress();
       elements.updateBanner.hidden = false;
       elements.updateNow.onclick = () => {
-        player.stop();
+        if (controls) controls.reset();
+        else player.stop();
         elements.updateNow.disabled = true;
         applyUpdate();
       };
@@ -108,17 +116,28 @@ async function main() {
   // First touch anywhere: unlock audio (iOS).
   document.addEventListener('pointerdown', () => engine.unlock(), { once: true, capture: true });
 
-  // Load sounds and rhythm
+  // Load sounds and rhythms
+  let banks;
   try {
     await engine.loadSounds(SOUND_NAMES, SOUNDS_URL);
-    player.setRhythm(await loadRhythm(RHYTHM_URL, (name) => engine.hasSound(name)));
+    banks = await loadRhythmBanks(RHYTHMS_URL, (name) => engine.hasSound(name));
   } catch (error) {
     console.error(error);
-    showWarnings(['Could not load the sounds. Please reload the app.']);
+    showWarnings(['Could not load the sounds and rhythms. Please reload the app.']);
     return;
   }
 
-  // The controls (pads, Play/Stop, tempo) are connected to the player in the next step.
+  // Collection, pads and Stop/Resume (the tempo controls follow later)
+  controls = setupControls({
+    player,
+    engine,
+    banks,
+    collection: elements.collection,
+    collectionValue: elements.collectionValue,
+    collectionMenu: elements.collectionMenu,
+    pads: elements.pads,
+    transport: elements.transport,
+  });
 }
 
 main();

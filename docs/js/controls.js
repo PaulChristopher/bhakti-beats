@@ -1,0 +1,191 @@
+// Connects the rhythm collection (combobox), the pads and the Stop/Resume button
+// to the player. See CONCEPT.md, section 5b ("Behaviour of the controls").
+//
+// States:
+//   idle    – nothing selected; Stop disabled; collection can be changed
+//   playing – `current` plays; another pad can be queued (`pending`, starts at the
+//             end of the cycle) or `current` can be marked to end with the cycle
+//   paused  – stopped with "Stop"; `current` stays selected; "Resume" starts it
+//             again from beat 1
+// The pads and the Stop/Resume button are plain buttons: this module sets
+// .active / aria-pressed itself (no Bootstrap toggle).
+
+const DEFAULT_BANK = '3 Kirtan Simple';
+
+const CHECK_ICON = '<svg class="menu-item-check" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+
+/**
+ * @param {{
+ *   player: import('./rhythm-player.js').RhythmPlayer,
+ *   engine: import('./audio-engine.js').AudioEngine,
+ *   banks: import('./rhythm.js').RhythmBank[],
+ *   collection: HTMLButtonElement,
+ *   collectionValue: HTMLElement,
+ *   collectionMenu: HTMLElement,
+ *   pads: HTMLElement,
+ *   transport: HTMLButtonElement,
+ * }} options
+ */
+export function setupControls({ player, engine, banks, collection, collectionValue, collectionMenu, pads, transport }) {
+  /** @type {'idle' | 'playing' | 'paused'} */
+  let state = 'idle';
+  /** @type {import('./rhythm.js').Rhythm | null} */
+  let current = null;
+  /** @type {import('./rhythm.js').Rhythm | null} */
+  let pending = null;
+  let ending = false;
+
+  let bank = banks.find((b) => b.folder === DEFAULT_BANK) ?? banks[0];
+
+  // ---------- Rhythm collection ----------
+
+  for (const { folder, name } of banks) {
+    const item = document.createElement('button');
+    item.type = 'button';
+    item.className = 'menu-item';
+    item.dataset.bsValue = folder;
+    item.innerHTML = CHECK_ICON;
+    item.prepend(name);
+    if (folder === bank?.folder) item.classList.add('selected');
+    collectionMenu.append(item);
+  }
+  collectionValue.textContent = bank?.name ?? '';
+
+  collection.addEventListener('change.bs.combobox', (event) => {
+    const selected = banks.find((b) => b.folder === event.value);
+    if (!selected || selected === bank) return;
+    bank = selected;
+    renderPads();
+  });
+
+  // ---------- Pads ----------
+
+  function renderPads() {
+    pads.replaceChildren(...(bank?.rhythms ?? []).map((rhythm) => {
+      const pad = document.createElement('button');
+      pad.type = 'button';
+      pad.className = 'btn-solid bb-pad';
+      pad.dataset.rhythm = rhythm.id;
+      const name = document.createElement('span');
+      name.className = 'bb-pad-name';
+      name.textContent = rhythm.name;
+      const info = document.createElement('span');
+      info.className = 'bb-pad-info';
+      pad.append(name, info);
+      pad.addEventListener('click', () => onPad(rhythm));
+      return pad;
+    }));
+    render();
+  }
+
+  // ---------- Actions ----------
+
+  function start(rhythm) {
+    engine.unlock();
+    current = rhythm;
+    pending = null;
+    ending = false;
+    state = 'playing';
+    player.play(rhythm);
+  }
+
+  function reset() {
+    player.stop();
+    state = 'idle';
+    current = null;
+    pending = null;
+    ending = false;
+  }
+
+  /** Tells the player what happens at the end of the cycle. */
+  function updateNext() {
+    if (pending) player.next = pending;
+    else if (ending) player.next = null;
+    else player.next = undefined;
+  }
+
+  function onPad(rhythm) {
+    if (state === 'idle') {
+      start(rhythm);
+    } else if (state === 'paused') {
+      if (rhythm === current) reset();
+      else start(rhythm);
+    } else if (rhythm === current) {
+      if (pending) {
+        // Tapping the playing pad while another one is queued: no change, but end.
+        pending = null;
+        ending = true;
+      } else {
+        ending = !ending;
+      }
+      updateNext();
+    } else if (rhythm === pending) {
+      pending = null; // keep playing the current rhythm
+      updateNext();
+    } else {
+      pending = rhythm;
+      ending = false;
+      updateNext();
+    }
+    render();
+  }
+
+  transport.addEventListener('click', () => {
+    if (state === 'playing') {
+      player.stop();
+      state = 'paused';
+      pending = null;
+      ending = false;
+    } else if (state === 'paused') {
+      start(current);
+    }
+    render();
+  });
+
+  player.onCycleEnd = (next) => {
+    if (next === null) {
+      state = 'idle';
+      current = null;
+    } else {
+      current = next;
+    }
+    pending = null;
+    ending = false;
+    render();
+  };
+
+  // ---------- Display ----------
+
+  function render() {
+    for (const pad of pads.children) {
+      const id = pad.dataset.rhythm;
+      const rhythm = bank.rhythms.find((r) => r.id === id);
+      const isCurrent = current?.id === id;
+      const isLeaving = isCurrent && state === 'playing' && (ending || pending !== null);
+      const isNext = pending?.id === id;
+      pad.classList.toggle('active', isCurrent && !isLeaving);
+      pad.classList.toggle('is-leaving', isLeaving);
+      pad.classList.toggle('is-next', isNext);
+      pad.setAttribute('aria-pressed', String(isCurrent || isNext));
+      let info = `${rhythm.length} beats`;
+      if (isLeaving) info = 'ends after this cycle';
+      else if (isNext) info = 'starts next';
+      pad.querySelector('.bb-pad-info').textContent = info;
+    }
+
+    transport.disabled = state === 'idle';
+    transport.classList.toggle('active', state === 'playing');
+    transport.classList.toggle('is-paused', state === 'paused');
+    collection.disabled = state !== 'idle';
+  }
+
+  renderPads();
+
+  return {
+    /** Stops everything at once and resets the display (e.g. before an update). */
+    reset() {
+      reset();
+      render();
+    },
+  };
+}

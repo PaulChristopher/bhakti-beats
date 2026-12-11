@@ -1,0 +1,17 @@
+{
+  "meta": {
+    "name": "Kaharva",
+    "description": "8 matra tala",
+    "length": 8
+  },
+  "beats": {
+    "1": ["mridanga-dha"],
+    "2": ["mridanga-gha"],
+    "3": ["mridanga-na"],
+    "4": ["mridanga-ti"],
+    "5": ["mridanga-na"],
+    "6": ["mridanga-ka"],
+    "7": ["mridanga-dhin"],
+    "8": ["mridanga-na"]
+  }
+}
