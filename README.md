@@ -1,6 +1,6 @@
 # Bhakti Beats
 
-Offline rhythm player and metronome for mridanga and kartal – a Progressive Web App.
+Play-along for harmonium with mridanga and kartal rhythms – an offline Progressive Web App.
 
 URL: https://paulchristopher.github.io/bhakti-beats/
 

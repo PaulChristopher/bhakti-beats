@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "license": "PolyForm-Noncommercial-1.0.0",
-  "description": "Offline rhythm player and metronome for mridanga and kartal (PWA)",
+  "description": "Play-along for harmonium with mridanga and kartal rhythms (PWA)",
   "type": "module",
   "scripts": {
     "vendor": "node scripts/vendor.mjs",

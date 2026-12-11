@@ -2,7 +2,7 @@
   "id": "/bhakti-beats/",
   "name": "Bhakti Beats",
   "short_name": "Bhakti Beats",
-  "description": "Offline rhythm player and metronome for mridanga and kartal.",
+  "description": "Play-along for harmonium with mridanga and kartal rhythms.",
   "lang": "en",
   "dir": "ltr",
   "start_url": "./",
