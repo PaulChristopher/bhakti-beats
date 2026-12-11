@@ -187,5 +187,9 @@ export function setupControls({ player, engine, banks, collection, collectionVal
       reset();
       render();
     },
+    /** The rhythm stopped with "Stop" (shown unlit in the lotus fan), otherwise null. */
+    get pausedRhythm() {
+      return state === 'paused' ? current : null;
+    },
   };
 }

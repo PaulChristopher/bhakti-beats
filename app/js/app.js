@@ -12,6 +12,8 @@ import { AudioEngine } from './audio-engine.js';
 import { loadRhythmBanks } from './rhythm.js';
 import { RhythmPlayer } from './rhythm-player.js';
 import { setupControls } from './controls.js';
+import { setupTempo } from './tempo.js';
+import { setupBeatDisplay } from './beat-display.js';
 
 const SOUND_NAMES = [
   'mridanga-dha', 'mridanga-dhin', 'mridanga-ga', 'mridanga-gha', 'mridanga-gin',
@@ -21,7 +23,6 @@ const SOUND_NAMES = [
 ];
 const SOUNDS_URL = new URL('../assets/sounds/', import.meta.url);
 const RHYTHMS_URL = new URL('../assets/rhythms/', import.meta.url);
-const BPM = 108; // fixed for now; the tempo controls follow later
 
 const elements = {
   app: document.getElementById('app'),
@@ -41,6 +42,14 @@ const elements = {
   collectionMenu: document.getElementById('collection-menu'),
   pads: document.getElementById('pads'),
   transport: document.getElementById('transport'),
+  tempoField: document.getElementById('tempo-field'),
+  tempoFan: document.getElementById('tempo-fan'),
+  tempoNumber: document.getElementById('tempo-number'),
+  tempoRing: document.getElementById('tempo-ring'),
+  tempoValue: document.getElementById('tempo-value'),
+  tempoRange: document.getElementById('tempo-range'),
+  tempoDown: document.getElementById('tempo-down'),
+  tempoUp: document.getElementById('tempo-up'),
 };
 
 // Registered right away, so that "beforeinstallprompt" is not missed.
@@ -78,8 +87,26 @@ async function main() {
 
   const engine = new AudioEngine();
   const player = new RhythmPlayer(engine);
-  player.bpm = BPM;
   let controls = null;
+
+  // Tempo controls and the beat display work before the sounds are loaded.
+  const tempo = setupTempo({
+    player,
+    field: elements.tempoField,
+    value: elements.tempoValue,
+    range: elements.tempoRange,
+    down: elements.tempoDown,
+    up: elements.tempoUp,
+  });
+  setupBeatDisplay({
+    player,
+    engine,
+    fan: elements.tempoFan,
+    tempo: elements.tempoNumber,
+    ring: elements.tempoRing,
+    getBpm: () => tempo.bpm,
+    getPausedRhythm: () => controls?.pausedRhythm ?? null,
+  });
 
   // Service worker and updates
   let offlineReady = false;
@@ -127,7 +154,7 @@ async function main() {
     return;
   }
 
-  // Collection, pads and Stop/Resume (the tempo controls follow later)
+  // Collection, pads and Stop/Resume
   controls = setupControls({
     player,
     engine,

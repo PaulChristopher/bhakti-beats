@@ -7,11 +7,28 @@
 //   undefined – repeat the rhythm
 //   a rhythm  – continue seamlessly with that rhythm
 //   null      – end (no new hits; samples that are playing ring out)
+//
+// Tempo: the time of a position p (1 … length + 1) in the current cycle is
+//   anchorTime + (p − anchorBeat) × secondsPerBeat.
+// setBpm() moves the anchor to the end of what is already scheduled, so a new
+// tempo applies from the next hit that is not scheduled yet, without a jump.
+// Each anchor is also kept as a "segment" for the display (beatAt()).
 
 const TIMER_INTERVAL_MS = 25;
 const LOOKAHEAD_S = 0.1;
 const START_DELAY_S = 0.05;
 const STOP_FADE_S = 0.03;
+/** Segments older than this (behind the audio clock) are dropped. */
+const SEGMENT_KEEP_S = 2;
+
+/**
+ * @typedef {object} Segment
+ * @property {number} time – from this time on (AudioContext clock) the segment applies
+ * @property {import('./rhythm.js').Rhythm | null} rhythm – null: the rhythm has ended
+ * @property {number} anchorTime
+ * @property {number} anchorBeat
+ * @property {number} secondsPerBeat
+ */
 
 export class RhythmPlayer {
   /**
@@ -19,7 +36,8 @@ export class RhythmPlayer {
    */
   constructor(engine) {
     this.engine = engine;
-    this.bpm = 80;
+    this.bpm = 56;
+    this.secondsPerBeat = 60 / this.bpm;
     /** @type {import('./rhythm.js').Rhythm | null} */
     this.rhythm = null;
     /** @type {import('./rhythm.js').Rhythm | null | undefined} */
@@ -34,10 +52,35 @@ export class RhythmPlayer {
     this.onHit = null;
     this.timer = null;
     this.output = null;
+    this.anchorTime = 0;
+    this.anchorBeat = 1;
+    /** Everything before this time is scheduled. */
+    this.scheduledUntil = 0;
+    /** @type {Segment[]} */
+    this.segments = [];
   }
 
   get isPlaying() {
     return this.timer !== null;
+  }
+
+  /**
+   * Sets the tempo. While playing, it applies from the next hit that is not
+   * scheduled yet (at most 100 ms ahead).
+   * @param {number} bpm – any value, not rounded
+   */
+  setBpm(bpm) {
+    if (this.isPlaying) {
+      const time = Math.max(this.scheduledUntil, this.anchorTime);
+      this.anchorBeat += (time - this.anchorTime) / this.secondsPerBeat;
+      this.anchorTime = time;
+      this.bpm = bpm;
+      this.secondsPerBeat = 60 / bpm;
+      this.addSegment(time, this.rhythm);
+    } else {
+      this.bpm = bpm;
+      this.secondsPerBeat = 60 / bpm;
+    }
   }
 
   /**
@@ -49,16 +92,19 @@ export class RhythmPlayer {
     this.rhythm = rhythm;
     this.next = undefined;
     this.output = this.engine.createOutput();
-    this.secondsPerBeat = 60 / this.bpm;
-    this.cycleStart = this.engine.currentTime + START_DELAY_S;
+    this.anchorTime = this.engine.currentTime + START_DELAY_S;
+    this.anchorBeat = 1;
     this.eventIndex = 0;
+    this.segments = [];
+    this.addSegment(this.anchorTime, rhythm);
 
-    this.tick();
     this.timer = setInterval(() => this.tick(), TIMER_INTERVAL_MS);
+    this.tick();
   }
 
   /** Stops at once with a short fade-out. */
   stop() {
+    this.segments = [];
     if (!this.isPlaying) return;
     this.halt();
 
@@ -80,13 +126,57 @@ export class RhythmPlayer {
     this.next = undefined;
   }
 
+  /**
+   * Rhythm and beat position (1 … length + 1, fractional) that can be heard at
+   * a time on the AudioContext clock, or null if nothing plays then.
+   * Before the first hit the beat is below 1.
+   * @param {number} time
+   * @returns {{ rhythm: import('./rhythm.js').Rhythm, beat: number } | null}
+   */
+  beatAt(time) {
+    const { segments } = this;
+    if (segments.length === 0) return null;
+    let segment = segments[0];
+    for (const s of segments) {
+      if (s.time > time) break;
+      segment = s;
+    }
+    if (!segment.rhythm) return null;
+    return {
+      rhythm: segment.rhythm,
+      beat: segment.anchorBeat + (time - segment.anchorTime) / segment.secondsPerBeat,
+    };
+  }
+
+  /** @param {number} time @param {import('./rhythm.js').Rhythm | null} rhythm */
+  addSegment(time, rhythm) {
+    this.segments.push({
+      time,
+      rhythm,
+      anchorTime: this.anchorTime,
+      anchorBeat: this.anchorBeat,
+      secondsPerBeat: this.secondsPerBeat,
+    });
+  }
+
+  /** @param {number} position */
+  timeOf(position) {
+    return this.anchorTime + (position - this.anchorBeat) * this.secondsPerBeat;
+  }
+
   tick() {
-    const horizon = this.engine.currentTime + LOOKAHEAD_S;
+    const now = this.engine.currentTime;
+    const horizon = now + LOOKAHEAD_S;
+    this.scheduledUntil = Math.max(this.scheduledUntil, horizon);
+    while (this.segments.length > 1 && this.segments[1].time < now - SEGMENT_KEEP_S) {
+      this.segments.shift();
+    }
+
     for (;;) {
       const { events, length } = this.rhythm;
       const event = events[this.eventIndex];
       if (event) {
-        const time = this.cycleStart + (event.position - 1) * this.secondsPerBeat;
+        const time = this.timeOf(event.position);
         if (time >= horizon) return;
         for (const sound of event.sounds) {
           this.engine.play(sound, time, this.output);
@@ -97,22 +187,28 @@ export class RhythmPlayer {
       }
 
       // End of the cycle
-      const cycleEnd = this.cycleStart + length * this.secondsPerBeat;
+      const cycleEnd = this.timeOf(length + 1);
       if (cycleEnd >= horizon) return;
-      this.cycleStart = cycleEnd;
+      this.anchorTime = cycleEnd;
+      this.anchorBeat = 1;
       this.eventIndex = 0;
-      if (this.next === undefined) continue;
+      if (this.next === undefined) {
+        this.addSegment(cycleEnd, this.rhythm);
+        continue;
+      }
 
       const next = this.next;
       this.next = undefined;
       if (next === null) {
         // Ring out: the output stays connected; a new play() creates a new one.
+        this.addSegment(cycleEnd, null);
         this.halt();
         this.output = null;
         this.onCycleEnd(null);
         return;
       }
       this.rhythm = next;
+      this.addSegment(cycleEnd, next);
       this.onCycleEnd(next);
     }
   }

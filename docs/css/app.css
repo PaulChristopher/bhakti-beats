@@ -42,6 +42,7 @@
   --bb-white: #FFFFFF;
   --bb-blush: #E9B79A;   /* petal tips (see #bb-petal-blush in index.html) */
   --bb-vein: #C9A774;    /* centre vein of the petals */
+  --bb-petal-back: #CDAA78; /* back ring of the 16-beat fan */
   --bb-focus: var(--bb-terracotta); /* keyboard focus outline everywhere */
 
   --bb-font-serif: 'Fraunces', Georgia, serif;
@@ -339,6 +340,23 @@ input {
   background: var(--bb-cream);
 }
 
+/* Ring around the sun: blinks in lapis with the tempo number (.is-beat), on top of the petal bases. */
+.bb-sun-ring {
+  position: absolute;
+  left: 50%;
+  bottom: -58px;
+  box-sizing: border-box;
+  width: 116px;
+  height: 116px;
+  margin-left: -58px;
+  border: 6px solid transparent;
+  border-radius: 50%;
+}
+
+.bb-sun-ring.is-beat {
+  border-color: var(--bb-lapis);
+}
+
 .bb-fan {
   position: absolute;
   inset: 0;
@@ -358,7 +376,7 @@ input {
 }
 
 /* Lotus petal seen from the side: middle petals long, outer ones shorter
-   (height and top are set per petal in index.html), so the outline forms a cup.
+   (size and position are set per petal by js/beat-display.js), so the outline forms a cup.
    The body takes its colour from the svg's fill, which the beat animation changes. */
 .bb-petal {
   position: absolute;
@@ -367,6 +385,11 @@ input {
   overflow: visible;
   fill: var(--bb-sand-gold);
   transform-origin: 50% 100%;
+}
+
+/* Back ring of the 16-beat fan: a little darker, behind the front petals. */
+.bb-petal-back {
+  fill: var(--bb-petal-back);
 }
 
 .bb-petal-tip {
@@ -400,6 +423,16 @@ input {
   line-height: 1;
 }
 
+/* Decimal of a tapped tempo: small, on the baseline, right of the centred whole
+   number. Zero width, so the whole number stays centred inside the ring. */
+.bb-tempo-decimal {
+  display: inline-block;
+  width: 0;
+  margin-left: 1px;
+  font-size: 17px;
+  white-space: nowrap;
+}
+
 .bb-tempo-unit {
   font-weight: 700;
   font-size: 12px;
@@ -414,58 +447,43 @@ input {
   color: var(--bb-plum);
 }
 
-/* Beat animation: --beat = 60 / BPM seconds. One petal lights up per beat,
-   from left to right; the tempo number blinks on every beat. */
-@keyframes bb-petal8 {
-  0% {
+/* Beat display (js/beat-display.js, driven by the audio clock): the petal of the
+   current beat gets .is-lit and fades back within one beat (--beat = 60 / BPM s);
+   the tempo number and the ring around the sun have .is-beat for the first
+   120 ms of every beat, at most 35 % of the beat (BLINK_S, BLINK_MAX_FRACTION). */
+@keyframes bb-petal-lit {
+  from {
     fill: var(--bb-lapis);
     filter: drop-shadow(0 0 7px var(--bb-glow));
     transform: scale(1.1);
   }
-  12.5%,
-  100% {
-    fill: var(--bb-sand-gold);
-    filter: none;
-    transform: scale(1);
-  }
 }
 
-@keyframes bb-petal8-calm {
-  0% { fill: var(--bb-lapis); }
-  12.5%,
-  100% { fill: var(--bb-sand-gold); }
+@keyframes bb-petal-lit-calm {
+  from { fill: var(--bb-lapis); }
 }
 
 /* Tip and vein fade out while the petal is lit, so it glows in pure lapis. */
-@keyframes bb-petal8-detail {
-  0% { opacity: 0; }
-  12.5%,
-  100% { opacity: 1; }
+@keyframes bb-petal-lit-detail {
+  from { opacity: 0; }
 }
 
-@keyframes bb-number-blink {
-  0%,
-  49.9% { color: var(--bb-lapis); }
-  50%,
-  100% { color: var(--bb-aubergine); }
+.bb-petal.is-lit {
+  animation: bb-petal-lit var(--beat) linear;
 }
 
-.bb-field.run .bb-petal {
-  animation: bb-petal8 calc(var(--beat) * 8) linear calc(var(--beat) * var(--i)) infinite;
+.bb-petal.is-lit .bb-petal-tip,
+.bb-petal.is-lit .bb-petal-vein {
+  animation: bb-petal-lit-detail var(--beat) linear;
 }
 
-.bb-field.run .bb-petal-tip,
-.bb-field.run .bb-petal-vein {
-  animation: bb-petal8-detail calc(var(--beat) * 8) linear calc(var(--beat) * var(--i)) infinite;
-}
-
-.bb-field.run .bb-tempo {
-  animation: bb-number-blink var(--beat) linear infinite;
+.bb-tempo.is-beat {
+  color: var(--bb-lapis);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bb-field.run .bb-petal {
-    animation-name: bb-petal8-calm;
+  .bb-petal.is-lit {
+    animation-name: bb-petal-lit-calm;
   }
 }
 
@@ -514,7 +532,13 @@ input {
   --bs-range-thumb-box-shadow: none;
 }
 
+/* No hover ring around the thumb (Bootstrap draws one in its primary blue);
+   the keyboard focus ring below stays. */
 .bb-range .form-range-input:hover::-webkit-slider-thumb {
+  outline: none;
+}
+
+.bb-range .form-range-input:hover::-moz-range-thumb {
   outline: none;
 }
 
