@@ -3,6 +3,12 @@
 // The slider and − / + always set a value of BPM_AVAILABLE (the slider value is
 // the index). Tap tempo sets the exact tapped value, which is played as it is;
 // the slider then shows the nearest index.
+//
+// Tempo ramp: while a rhythm plays, a tap on the slider track (not on the thumb)
+// moves the thumb to the target at once and glides the tempo there over 15 s,
+// so both hands stay on the harmonium. Dragging, a tap on the thumb, − / +, tap
+// tempo and the keyboard act at once. The pointer is handled here (the input has
+// pointer-events: none) because iOS does not jump on a track tap.
 
 export const BPM_AVAILABLE = [
   40, 42, 44, 46, 48, 50, 52, 54, 56, 58,
@@ -14,6 +20,15 @@ export const BPM_AVAILABLE = [
 export const DEFAULT_BPM = 56; // kirtans always start slowly
 export const MIN_BPM = BPM_AVAILABLE[0];
 export const MAX_BPM = BPM_AVAILABLE[BPM_AVAILABLE.length - 1];
+
+/** A tap on the slider track glides to the new tempo over this time (while playing). */
+const RAMP_MS = 15000;
+/** How often the tempo is updated during a ramp. */
+const RAMP_STEP_MS = 100;
+/** A pointer within this distance of the thumb centre grabs the thumb (48 px tap area). */
+const THUMB_HIT_PX = 24;
+/** A pointer that moves further than this turns a tap into a drag. */
+const DRAG_THRESHOLD_PX = 8;
 
 /** A pause between two taps longer than this starts a new series. */
 const TAP_RESET_MS = 2000;
@@ -27,6 +42,16 @@ export function nearestIndex(bpm) {
     if (Math.abs(BPM_AVAILABLE[i] - bpm) < Math.abs(BPM_AVAILABLE[best] - bpm)) best = i;
   }
   return best;
+}
+
+/** Position of `bpm` on the slider scale (index, fractional between two values). */
+export function fractionalIndex(bpm) {
+  if (bpm <= MIN_BPM) return 0;
+  if (bpm >= MAX_BPM) return BPM_AVAILABLE.length - 1;
+  const upper = BPM_AVAILABLE.findIndex((value) => value >= bpm);
+  const low = BPM_AVAILABLE[upper - 1];
+  const high = BPM_AVAILABLE[upper];
+  return upper - 1 + (bpm - low) / (high - low);
 }
 
 /** Next available value below `bpm` (or the lowest one). */
@@ -60,16 +85,65 @@ export function setupTempo({ player, field, value, range, down, up, onChange }) 
   let bpm = DEFAULT_BPM;
   /** Times (ms) of the current series of taps. @type {number[]} */
   let taps = [];
+  /** Running tempo ramp. @type {{ from: number, to: number, start: number, timer: number } | null} */
+  let ramp = null;
+  /** Pointer on the slider. @type {{ id: number, startX: number, offset: number, onThumb: boolean, dragging: boolean } | null} */
+  let gesture = null;
+  const slider = range.closest('.form-range') ?? range.parentElement;
 
-  function setBpm(newBpm) {
+  /** Plays and shows `newBpm` without touching a running ramp. */
+  function applyBpm(newBpm) {
     bpm = Math.min(MAX_BPM, Math.max(MIN_BPM, newBpm));
     player.setBpm(bpm);
     render();
     onChange?.(bpm);
   }
 
+  /** Sets the tempo at once (ends a running ramp where it is). */
+  function setBpm(newBpm) {
+    cancelRamp();
+    applyBpm(newBpm);
+  }
+
+  /** Glides to `target` over RAMP_MS while a rhythm plays, otherwise sets it at once. */
+  function startRamp(target) {
+    cancelRamp();
+    if (!player.isPlaying || target === bpm) {
+      applyBpm(target);
+      return;
+    }
+    ramp = { from: bpm, to: target, start: performance.now(), timer: setInterval(stepRamp, RAMP_STEP_MS) };
+    render();
+  }
+
+  function stepRamp() {
+    if (!ramp) return;
+    const progress = (performance.now() - ramp.start) / RAMP_MS;
+    // Stop or the end of the rhythm finishes the ramp: the thumb already shows the target.
+    if (progress >= 1 || !player.isPlaying) {
+      finishRamp();
+      return;
+    }
+    applyBpm(ramp.from + (ramp.to - ramp.from) * progress);
+  }
+
+  /** Jumps to the target of the running ramp. */
+  function finishRamp() {
+    if (!ramp) return;
+    const target = ramp.to;
+    cancelRamp();
+    applyBpm(target);
+  }
+
+  function cancelRamp() {
+    if (!ramp) return;
+    clearInterval(ramp.timer);
+    ramp = null;
+  }
+
   function render() {
-    const text = formatBpm(bpm);
+    // During a ramp the number counts in whole steps; the exact value is played.
+    const text = ramp ? String(Math.round(bpm)) : formatBpm(bpm);
     // The whole number stays centred; a decimal hangs small at its right (it would
     // not fit inside the ring at full size).
     const [whole, decimal] = text.split('.');
@@ -83,17 +157,80 @@ export function setupTempo({ player, field, value, range, down, up, onChange }) 
     field.style.setProperty('--beat', `${60 / bpm}s`);
     field.setAttribute('aria-label', `Set tempo: tap the field in time, currently ${text} BPM`);
 
-    const index = String(nearestIndex(bpm));
+    // During a ramp the thumb stays on the target.
+    const index = String(ramp ? nearestIndex(ramp.to) : nearestIndex(bpm));
     if (range.value !== index) {
       range.value = index;
       // Lets Bootstrap update the fill of the track (it listens to "input" and "change").
       range.dispatchEvent(new Event('change'));
     }
-    range.setAttribute('aria-valuetext', `${text} BPM`);
+    const direction = ramp && (ramp.to > ramp.from ? 'rising' : 'falling');
+    range.setAttribute('aria-valuetext', ramp ? `${text} BPM, ${direction} to ${ramp.to} BPM` : `${text} BPM`);
+    // During a ramp the fill (and a small dot at its end) follows the tempo that
+    // is played; the thumb waits faded at the target (CONCEPT.md 5b, variant A).
+    // Bootstrap sets the fill from the thumb on "change"; this overrides it.
+    const fill = ramp ? fractionalIndex(bpm) : Number(index);
+    slider.style.setProperty('--bs-range-fill', String(fill / Number(range.max)));
+    slider.classList.toggle('is-ramping', ramp !== null);
     down.disabled = bpm <= MIN_BPM;
     up.disabled = bpm >= MAX_BPM;
   }
 
+  // ---------- Slider: pointer ----------
+
+  /** Left edge (thumb centre at index 0) and length of the thumb's path, in px. */
+  function thumbPath() {
+    const rect = range.getBoundingClientRect();
+    const thumb = parseFloat(getComputedStyle(range).getPropertyValue('--bs-range-thumb-width')) || 30;
+    return { left: rect.left + thumb / 2, length: Math.max(0, rect.width - thumb) };
+  }
+
+  function thumbCentre() {
+    const { left, length } = thumbPath();
+    return left + (length * Number(range.value)) / Number(range.max);
+  }
+
+  function indexAt(x) {
+    const { left, length } = thumbPath();
+    const fraction = length > 0 ? (x - left) / length : 0;
+    return Math.round(Math.min(1, Math.max(0, fraction)) * Number(range.max));
+  }
+
+  slider.addEventListener('pointerdown', (event) => {
+    if (!event.isPrimary || event.button !== 0 || range.disabled) return;
+    event.preventDefault(); // no text selection; focus is set below
+    range.focus({ preventScroll: true });
+    slider.setPointerCapture(event.pointerId);
+    taps = [];
+    const offset = thumbCentre() - event.clientX;
+    const onThumb = Math.abs(offset) <= THUMB_HIT_PX;
+    gesture = { id: event.pointerId, startX: event.clientX, offset: onThumb ? offset : 0, onThumb, dragging: false };
+    slider.classList.add('is-active');
+    if (!onThumb) startRamp(BPM_AVAILABLE[indexAt(event.clientX)]);
+  });
+
+  slider.addEventListener('pointermove', (event) => {
+    if (!gesture || event.pointerId !== gesture.id) return;
+    if (!gesture.dragging && Math.abs(event.clientX - gesture.startX) <= DRAG_THRESHOLD_PX) return;
+    // Dragging always acts at once, also when it started on the track.
+    gesture.dragging = true;
+    const target = BPM_AVAILABLE[indexAt(event.clientX + gesture.offset)];
+    if (ramp || target !== bpm) setBpm(target);
+  });
+
+  function endGesture(event) {
+    if (!gesture || event.pointerId !== gesture.id) return;
+    // A tap on the thumb during a ramp: the target applies at once.
+    if (event.type === 'pointerup' && gesture.onThumb && !gesture.dragging) finishRamp();
+    gesture = null;
+    slider.classList.remove('is-active');
+  }
+  slider.addEventListener('pointerup', endGesture);
+  slider.addEventListener('pointercancel', endGesture);
+
+  // ---------- Slider: keyboard, − / + ----------
+
+  // The input reacts to the keyboard only (pointer-events: none); this acts at once.
   range.addEventListener('input', () => {
     taps = [];
     setBpm(BPM_AVAILABLE[Number(range.value)]);
@@ -107,7 +244,9 @@ export function setupTempo({ player, field, value, range, down, up, onChange }) 
     setBpm(stepUp(bpm));
   });
 
-  // Tap tempo: measured on touch-down (more exact than "click", which fires on release).
+  // ---------- Tap tempo ----------
+
+  // Measured on touch-down (more exact than "click", which fires on release).
   field.addEventListener('pointerdown', (event) => {
     if (event.button !== 0) return;
     tap(event.timeStamp);

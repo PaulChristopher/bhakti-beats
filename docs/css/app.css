@@ -530,6 +530,52 @@ input {
   --bs-range-thumb-active-bg: var(--bb-sand);
   --bs-range-thumb-border: 4px solid var(--bb-aubergine);
   --bs-range-thumb-box-shadow: none;
+  /* The pointer is handled in tempo.js (track tap = tempo ramp, thumb = at once);
+     the input itself only takes the keyboard. No scrolling while dragging. */
+  touch-action: none;
+  cursor: pointer;
+}
+
+.bb-range .form-range-input {
+  pointer-events: none;
+}
+
+/* Tempo ramp (variant A): the fill follows the tempo that is played, a small dot
+   marks its end, the thumb waits faded and dashed at the target. */
+.bb-range-now {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--bs-range-thumb-width) * 0.5 + var(--bs-range-fill, 0) * (100% - var(--bs-range-thumb-width)));
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  background-color: var(--bb-aubergine);
+  border-radius: 50%;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.bb-range.is-ramping .bb-range-now {
+  visibility: visible;
+}
+
+.bb-range.is-ramping .form-range-input::-webkit-slider-thumb {
+  border-style: dashed;
+  opacity: 0.55;
+}
+
+.bb-range.is-ramping .form-range-input::-moz-range-thumb {
+  border-style: dashed;
+  opacity: 0.55;
+}
+
+/* Pressed look of the thumb (":active" no longer reaches the input). */
+.bb-range.is-active .form-range-input::-webkit-slider-thumb {
+  background-color: var(--bs-range-thumb-active-bg);
+}
+
+.bb-range.is-active .form-range-input::-moz-range-thumb {
+  background-color: var(--bs-range-thumb-active-bg);
 }
 
 /* No hover ring around the thumb (Bootstrap draws one in its primary blue);
