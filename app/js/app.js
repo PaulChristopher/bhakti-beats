@@ -14,6 +14,7 @@ import { RhythmPlayer } from './rhythm-player.js';
 import { setupControls } from './controls.js';
 import { setupTempo } from './tempo.js';
 import { setupBeatDisplay } from './beat-display.js';
+import { setupMenu } from './menu.js';
 
 const SOUND_NAMES = [
   'mridanga-dha', 'mridanga-dhin', 'mridanga-ga', 'mridanga-gha', 'mridanga-gin',
@@ -50,6 +51,8 @@ const elements = {
   tempoRange: document.getElementById('tempo-range'),
   tempoDown: document.getElementById('tempo-down'),
   tempoUp: document.getElementById('tempo-up'),
+  menuButton: document.querySelector('.bb-menu-button'),
+  menuList: document.querySelector('.bb-menu-list'),
 };
 
 // Registered right away, so that "beforeinstallprompt" is not missed.
@@ -84,6 +87,17 @@ async function main() {
     return;
   }
   showWarnings(warnings);
+
+  // Menu: About, Report a problem, Donate
+  setupMenu({
+    menuButton: elements.menuButton,
+    menuList: elements.menuList,
+    dialogs: {
+      about: document.getElementById('about-dialog'),
+      report: document.getElementById('report-dialog'),
+      donate: document.getElementById('donate-dialog'),
+    },
+  });
 
   const engine = new AudioEngine();
   const player = new RhythmPlayer(engine);

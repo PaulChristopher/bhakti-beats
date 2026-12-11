@@ -83,7 +83,7 @@ input {
   touch-action: manipulation;
 }
 
-:is(.bb-page, .bb-banner) :is(button, select):focus-visible {
+:is(.bb-page, .bb-banner, .bb-dialog) :is(button, select, a):focus-visible {
   outline: 3px solid var(--bb-focus);
   outline-offset: 2px;
 }
@@ -695,24 +695,136 @@ input {
   box-shadow: 0 8px 24px rgba(58, 36, 51, 0.18);
 }
 
-.bb-banner .btn-solid,
-.bb-banner .btn-outline {
+:is(.bb-banner, .bb-dialog) .btn-solid,
+:is(.bb-banner, .bb-dialog) .btn-outline {
   flex: none;
   min-height: 40px;
   font-weight: 700;
   border-radius: 20px;
 }
 
-.bb-banner .btn-solid {
+:is(.bb-banner, .bb-dialog) .btn-solid {
   color: var(--bb-white);
   background-color: var(--bb-terracotta);
   border-color: var(--bb-terracotta);
 }
 
-.bb-banner .btn-outline {
+:is(.bb-banner, .bb-dialog) .btn-outline {
   color: var(--bb-aubergine);
   background-color: transparent;
   border: 2px solid var(--bb-aubergine);
+}
+
+/* ---------- Menu dialogs (About, Report a problem, Donate; see js/menu.js) ----------
+ * Bootstrap's dialog with app colours: card like menu and banners (variant A),
+ * About with a lotus head (variant C). All colours are set here as plain values,
+ * because Bootstrap uses light-dark() (Safari 17.5+) and older Safari does not
+ * pass custom properties to ::backdrop (CONCEPT.md, section 9).
+ */
+
+.bb-dialog {
+  --bs-dialog-width: 380px;
+  --bs-dialog-margin: 16px;
+  --bs-dialog-padding: 18px;
+  --bs-dialog-color: var(--bb-aubergine);
+  --bs-dialog-bg: var(--bb-cream-light);
+  --bs-dialog-border-color: var(--bb-aubergine);
+  --bs-dialog-border-width: 2px;
+  --bs-dialog-border-radius: 16px;
+  --bs-dialog-box-shadow: 0 8px 24px rgba(58, 36, 51, 0.18);
+  --bs-dialog-header-padding: 18px 18px 0;
+  --bs-dialog-header-border-width: 0;
+  --bs-dialog-footer-padding: 4px 18px 18px;
+  --bs-dialog-footer-border-width: 0;
+  --bs-dialog-footer-gap: 8px;
+  font-family: var(--bb-font-sans);
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+.bb-dialog::backdrop {
+  background-color: rgba(58, 36, 51, 0.45);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+}
+
+.bb-dialog.hiding::backdrop {
+  background-color: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+@starting-style {
+  .bb-dialog[open]::backdrop {
+    background-color: transparent;
+  }
+}
+
+.bb-dialog .dialog-title {
+  margin: 0;
+  font-family: var(--bb-font-serif);
+  font-weight: 600;
+  font-size: 22px;
+  line-height: 1.2;
+}
+
+.bb-dialog .dialog-body p {
+  margin: 0 0 10px;
+}
+
+.bb-dialog .dialog-body p:last-child {
+  margin-bottom: 0;
+}
+
+.bb-dialog a:not([class]) {
+  color: var(--bb-terracotta);
+  font-weight: 700;
+  text-underline-offset: 2px;
+}
+
+.bb-dialog .bb-dialog-note {
+  font-size: 14px;
+  color: var(--bb-plum);
+}
+
+.bb-dialog .btn-solid,
+.bb-dialog .btn-outline {
+  min-height: var(--bb-tap);
+  padding-inline: 20px;
+  border-radius: 24px;
+  text-decoration: none;
+}
+
+/* About: lotus head, centred text, wide OK button. */
+.bb-dialog-head {
+  padding: 18px 18px 14px;
+  text-align: center;
+  background-color: var(--bb-sand);
+  border-radius: 14px 14px 0 0;
+}
+
+.bb-dialog-logo {
+  display: block;
+  margin: 0 auto 4px;
+}
+
+.bb-dialog-version {
+  margin: 4px 0 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--bb-plum);
+}
+
+.bb-dialog-hero .dialog-body {
+  text-align: center;
+}
+
+.bb-dialog-hero .dialog-footer {
+  justify-content: center;
+}
+
+.bb-dialog-hero .dialog-footer .btn-solid {
+  width: 100%;
 }
 
 /* ---------- Not supported / portrait only ---------- */

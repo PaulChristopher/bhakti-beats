@@ -42,9 +42,10 @@ Then open `docs/index.html` with Live Server and add `?sw` to the URL, e.g. `htt
 
 ## Publish
 
-1. `npm run build`
-2. Commit everything including `docs/` and push to `main`.
-3. Once: GitHub → repository → Settings → Pages → "Deploy from a branch" → `main` / `/docs`.
+1. Raise `APP_VERSION` in `app/js/version.js` (and `version` in `package.json`).
+2. `npm run build`
+3. Commit everything including `docs/` and push to `main`.
+4. Once: GitHub → repository → Settings → Pages → "Deploy from a branch" → `main` / `/docs`.
 
 ## Update Bootstrap
 
@@ -54,3 +55,7 @@ Change the version in `package.json`, then:
 npm install
 npm run vendor
 ```
+
+## License
+
+PolyForm Noncommercial 1.0.0, see [LICENSE](LICENSE): free for noncommercial use, e.g. personal use and charitable organizations. Bootstrap and Workbox are MIT licensed; the fonts Fraunces and Nunito Sans use the SIL Open Font License (`app/assets/fonts/`).
