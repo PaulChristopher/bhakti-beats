@@ -58,4 +58,12 @@ npm run vendor
 
 ## License
 
-PolyForm Noncommercial 1.0.0, see [LICENSE](LICENSE): free for noncommercial use, e.g. personal use and charitable organizations. Bootstrap and Workbox are MIT licensed; the fonts Fraunces and Nunito Sans use the SIL Open Font License (`app/assets/fonts/`).
+PolyForm Noncommercial 1.0.0, see [LICENSE](LICENSE).
+
+**Terms of use** (as shown in the app's About dialog):
+
+- Free for personal and noncommercial use, for example by religious communities and associations.
+- Kirtans on a donation basis are fine, and so is an entry fee that covers costs such as room rent and small allowances for volunteers, including the organizer.
+- Selling the app or using its code for commercial products is not allowed.
+
+Bootstrap and Workbox are MIT licensed; the fonts Fraunces and Nunito Sans use the SIL Open Font License (`app/assets/fonts/`).
