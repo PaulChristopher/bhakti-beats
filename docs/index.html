@@ -58,6 +58,7 @@
           </svg>
         </button>
         <div class="menu bb-menu-list">
+          <button type="button" class="menu-item" data-action="help" aria-haspopup="dialog">How to use…</button>
           <button type="button" class="menu-item" data-action="about" aria-haspopup="dialog">About…</button>
           <button type="button" class="menu-item" data-action="report" aria-haspopup="dialog">Report a problem…</button>
           <button type="button" class="menu-item" data-action="donate" aria-haspopup="dialog">Donate</button>
@@ -148,15 +149,16 @@
       <button type="button" id="tempo-up" class="btn-outline btn-icon bb-round" aria-label="Faster">+</button>
     </div>
 
-    <!-- Stop / Resume: only enabled while a rhythm is selected (js/controls.js). -->
+    <!-- Pause / Restart: only enabled while a rhythm is selected (js/controls.js).
+         Restart starts again from beat 1, hence the "to the start" icon (bar + play). -->
     <button type="button" id="transport" class="btn-solid bb-transport" disabled>
-      <span class="bb-when-stopped">
-        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M8 5.5v13l11-6.5z"/></svg>
-        Resume
+      <span class="bb-when-paused">
+        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M5.5 5v14" fill="none" stroke-width="2.8"/><path d="M10 5.5v13l10-6.5z"/></svg>
+        Restart
       </span>
       <span class="bb-when-playing">
-        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="2.5"/></svg>
-        Stop
+        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><rect x="6" y="5" width="4.2" height="14" rx="1.5"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.5"/></svg>
+        Pause
       </span>
     </button>
 
@@ -185,6 +187,67 @@
   </div>
 
   <!-- Menu dialogs (Bootstrap dialog, opened by js/menu.js). Links are set there. -->
+  <dialog id="help-dialog" class="dialog dialog-scrollable bb-dialog" aria-labelledby="help-title">
+    <div class="dialog-header">
+      <h2 id="help-title" class="dialog-title">How to use</h2>
+    </div>
+    <div class="dialog-body">
+      <section class="bb-help-step">
+        <svg class="bb-help-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7h11M4.5 12h11M4.5 17h7M15.5 15.5l2.5 2.5 2.5-2.5"/></svg>
+        <div>
+          <h3>Choose a rhythm collection</h3>
+          <p>Tap the drop-down list at the top. Besides the kirtan rhythms there are a metronome and collections with kartal only or mridanga only, for when a player is missing at a kirtan.</p>
+          <p><strong>Note:</strong> While a rhythm is playing or paused, the rhythm collection can't be changed.</p>
+        </div>
+      </section>
+      <section class="bb-help-step">
+        <svg class="bb-help-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5v11l9-5.5z" fill="currentColor"/></svg>
+        <div>
+          <h3>Start a rhythm</h3>
+          <p>Tap a rhythm pad. It starts at once.</p>
+        </div>
+      </section>
+      <section class="bb-help-step">
+        <svg class="bb-help-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8.5h13M15 5l3.5 3.5L15 12M19 15.5H6M9 12l-3.5 3.5L9 19"/></svg>
+        <div>
+          <h3>Change or end</h3>
+          <p>While playing, tap another pad: it starts after the current cycle. Tap the pad marked “starts next” again to cancel the change. Tap the playing pad: it ends after this cycle.</p>
+        </div>
+      </section>
+      <section class="bb-help-step">
+        <svg class="bb-help-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 7v10M14.5 7v10"/></svg>
+        <div>
+          <h3>Pause and restart</h3>
+          <p>Pause is instant. Restart starts again from beat 1. Tap the red pad again to deselect it. Then you can change the rhythm collection.</p>
+        </div>
+      </section>
+      <section class="bb-help-step">
+        <svg class="bb-help-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 4.5h5L18 19.5H6zM12 15l4.5-8M8.5 15h7"/></svg>
+        <div>
+          <h3>Set the tempo</h3>
+          <p>Drag the slider or use − and +. Or tap the tempo field in time with your playing.</p>
+        </div>
+      </section>
+      <section class="bb-help-step">
+        <svg class="bb-help-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l5.5-5.5 4 4L20 9M15 9h5v5"/></svg>
+        <div>
+          <h3>Glide to a new tempo</h3>
+          <p>While playing, tap the slider track: the tempo glides there in 15 seconds. Your hands stay free for the harmonium.</p>
+        </div>
+      </section>
+      <section class="bb-help-step">
+        <svg class="bb-help-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 10a11 11 0 0 1 15 0M8 13.5a6 6 0 0 1 8 0M12 17.5h.01M5 4l14 16"/></svg>
+        <div>
+          <h3>Play offline</h3>
+          <p>Once installed, Bhakti Beats works without internet.</p>
+        </div>
+      </section>
+    </div>
+    <div class="dialog-footer">
+      <button type="button" class="btn-solid theme-primary" data-bs-dismiss="dialog">OK</button>
+    </div>
+  </dialog>
+
   <dialog id="about-dialog" class="dialog dialog-scrollable bb-dialog bb-dialog-hero" aria-labelledby="about-title">
     <div class="bb-dialog-head">
       <svg class="bb-dialog-logo" width="44" height="44" viewBox="0 0 40 40" aria-hidden="true">

@@ -119,7 +119,7 @@ export function setupTempo({ player, field, value, range, down, up, onChange }) 
   function stepRamp() {
     if (!ramp) return;
     const progress = (performance.now() - ramp.start) / RAMP_MS;
-    // Stop or the end of the rhythm finishes the ramp: the thumb already shows the target.
+    // Pause or the end of the rhythm finishes the ramp: the thumb already shows the target.
     if (progress >= 1 || !player.isPlaying) {
       finishRamp();
       return;

@@ -1,4 +1,4 @@
-// Menu entries "About…", "Report a problem…" and "Donate": each opens a
+// Menu entries "How to use…", "About…", "Report a problem…" and "Donate": each opens a
 // Bootstrap dialog (native <dialog>). See CONCEPT.md, section 5b.
 //
 // All external addresses live here. DONATE_URL is a placeholder until the
@@ -33,6 +33,20 @@ function mailUrl(subject, body = '') {
 }
 
 /**
+ * Sets .has-more on a scrolling dialog body while text is hidden below,
+ * which shows a fade at its bottom edge (app.css). Checked on scroll and
+ * whenever the size changes, which includes opening the dialog.
+ */
+function watchOverflow(body) {
+  if (!body) return;
+  const update = () => {
+    body.classList.toggle('has-more', body.scrollHeight - body.scrollTop - body.clientHeight > 2);
+  };
+  body.addEventListener('scroll', update, { passive: true });
+  new ResizeObserver(update).observe(body);
+}
+
+/**
  * @param {object} elements
  * @param {HTMLElement} elements.menuButton – the menu toggle (gets focus back)
  * @param {HTMLElement} elements.menuList   – the menu with .menu-item[data-action]
@@ -61,6 +75,7 @@ export function setupMenu({ menuButton, menuList, dialogs }) {
     for (const link of dialog.querySelectorAll('a[data-close]')) {
       link.addEventListener('click', () => Dialog.getOrCreateInstance(dialog).hide());
     }
+    watchOverflow(dialog.querySelector('.dialog-body'));
   }
 
   menuList.addEventListener('click', (event) => {
@@ -73,5 +88,8 @@ export function setupMenu({ menuButton, menuList, dialogs }) {
     // Close the menu first; focus returns to the menu button afterwards.
     Menu.getInstance(menuButton)?.hide();
     Dialog.getOrCreateInstance(dialog).show(menuButton);
+    // Always start at the top, also when the dialog was scrolled last time.
+    const body = dialog.querySelector('.dialog-body');
+    if (body) body.scrollTop = 0;
   });
 }

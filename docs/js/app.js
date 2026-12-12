@@ -88,11 +88,12 @@ async function main() {
   }
   showWarnings(warnings);
 
-  // Menu: About, Report a problem, Donate
+  // Menu: How to use, About, Report a problem, Donate
   setupMenu({
     menuButton: elements.menuButton,
     menuList: elements.menuList,
     dialogs: {
+      help: document.getElementById('help-dialog'),
       about: document.getElementById('about-dialog'),
       report: document.getElementById('report-dialog'),
       donate: document.getElementById('donate-dialog'),
@@ -168,7 +169,7 @@ async function main() {
     return;
   }
 
-  // Collection, pads and Stop/Resume
+  // Collection, pads and Pause/Restart
   controls = setupControls({
     player,
     engine,

@@ -1,13 +1,13 @@
-// Connects the rhythm collection (combobox), the pads and the Stop/Resume button
+// Connects the rhythm collection (combobox), the pads and the Pause/Restart button
 // to the player. See CONCEPT.md, section 5b ("Behaviour of the controls").
 //
 // States:
-//   idle    – nothing selected; Stop disabled; collection can be changed
+//   idle    – nothing selected; Pause disabled; collection can be changed
 //   playing – `current` plays; another pad can be queued (`pending`, starts at the
 //             end of the cycle) or `current` can be marked to end with the cycle
-//   paused  – stopped with "Stop"; `current` stays selected; "Resume" starts it
+//   paused  – halted with "Pause"; `current` stays selected; "Restart" starts it
 //             again from beat 1
-// The pads and the Stop/Resume button are plain buttons: this module sets
+// The pads and the Pause/Restart button are plain buttons: this module sets
 // .active / aria-pressed itself (no Bootstrap toggle).
 
 const DEFAULT_BANK = '3 Kirtan Simple';
@@ -187,7 +187,7 @@ export function setupControls({ player, engine, banks, collection, collectionVal
       reset();
       render();
     },
-    /** The rhythm stopped with "Stop" (shown unlit in the lotus fan), otherwise null. */
+    /** The rhythm paused with "Pause" (shown unlit in the lotus fan), otherwise null. */
     get pausedRhythm() {
       return state === 'paused' ? current : null;
     },
