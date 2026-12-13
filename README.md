@@ -4,15 +4,13 @@ Play-along for harmonium with mridanga and kartal rhythms – an offline Progres
 
 URL: https://paulchristopher.github.io/bhakti-beats/
 
-Concept and decisions: [CONCEPT.md](CONCEPT.md)
-
 ## Folders
 
 | Folder | Content |
 |---|---|
 | `app/` | Source code of the app – edit here |
 | `docs/` | Build output, published by GitHub Pages – do not edit by hand |
-| `sources/` | Local working material (original sounds, UI design F3e, original logo/icons) – not in git, not published |
+| `sources/` | Local working material (original sounds and icons) – not in git |
 | `scripts/` | `build.mjs` (production build), `rhythms-index.mjs` (checks the rhythms, writes `app/assets/rhythms/index.json`), `vendor.mjs` (copies Bootstrap to `app/vendor/`) |
 
 ## Development

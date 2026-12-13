@@ -4,3 +4,8 @@ Thumbs.db
 
 # Working material (design drafts, original sounds/icons) – local only, not in git
 sources/
+
+# Internal notes and assistant settings – local only, not in git
+CONCEPT.md
+CLAUDE.md
+.claude/
