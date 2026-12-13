@@ -49,6 +49,11 @@
   <main id="app" class="bb-page">
     <div id="warnings" class="bb-warnings"></div>
 
+    <!-- Header and rhythm collection: folded away while a rhythm is playing or paused,
+         because the collection is locked then (js/controls.js). -->
+    <div id="top" class="bb-top">
+    <div class="bb-top-inner">
+
     <!-- Header -->
     <header class="bb-header">
       <div class="bb-menu">
@@ -90,6 +95,9 @@
       </button>
       <!-- Entries are generated from assets/rhythms/index.json (js/controls.js). -->
       <div id="collection-menu" class="menu bb-menu-list bb-select-menu"></div>
+    </div>
+
+    </div>
     </div>
 
     <!-- Tempo field: tap in time to set the tempo (js/tempo.js). Petals and blinking: js/beat-display.js. -->

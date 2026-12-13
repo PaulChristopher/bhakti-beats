@@ -9,6 +9,9 @@
 //             again from beat 1
 // The pads and the Pause/Restart button are plain buttons: this module sets
 // .active / aria-pressed itself (no Bootstrap toggle).
+// While a rhythm is playing or paused, the collection is locked; the header and the
+// collection (`top`) are then folded away to leave more room for the pads, but only
+// on screens where fewer than three pad rows would fit otherwise (phones).
 
 const DEFAULT_BANK = '3 Kirtan Simple';
 
@@ -19,6 +22,7 @@ const CHECK_ICON = '<svg class="menu-item-check" width="20" height="20" viewBox=
  *   player: import('./rhythm-player.js').RhythmPlayer,
  *   engine: import('./audio-engine.js').AudioEngine,
  *   banks: import('./rhythm.js').RhythmBank[],
+ *   top: HTMLElement,
  *   collection: HTMLButtonElement,
  *   collectionValue: HTMLElement,
  *   collectionMenu: HTMLElement,
@@ -26,7 +30,7 @@ const CHECK_ICON = '<svg class="menu-item-check" width="20" height="20" viewBox=
  *   transport: HTMLButtonElement,
  * }} options
  */
-export function setupControls({ player, engine, banks, collection, collectionValue, collectionMenu, pads, transport }) {
+export function setupControls({ player, engine, banks, top, collection, collectionValue, collectionMenu, pads, transport }) {
   /** @type {'idle' | 'playing' | 'paused'} */
   let state = 'idle';
   /** @type {import('./rhythm.js').Rhythm | null} */
@@ -177,7 +181,60 @@ export function setupControls({ player, engine, banks, collection, collectionVal
     transport.classList.toggle('active', state === 'playing');
     transport.classList.toggle('is-paused', state === 'paused');
     collection.disabled = state !== 'idle';
+    updateFold();
   }
+
+  // ---------- Folding the header ----------
+
+  /** With the header shown, at least this many pad rows must fit, or it folds away. */
+  const MIN_PAD_ROWS = 3;
+  const topInner = top.firstElementChild;
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+  /**
+   * Height the pad list would get with the header shown, measured on the real
+   * layout (so it includes safe areas and warnings). The pad list takes the rest
+   * of the page: whatever the top block gives up (its height and its negative
+   * margin, also halfway through the transition) goes to the pads.
+   */
+  function padRoomUnfolded() {
+    const topBox = top.getBoundingClientRect().height + parseFloat(getComputedStyle(top).marginBottom);
+    return pads.getBoundingClientRect().height + topBox - topInner.scrollHeight;
+  }
+
+  /** Folds while a rhythm is selected, but only if fewer than MIN_PAD_ROWS fit otherwise. */
+  function updateFold() {
+    if (state === 'idle') {
+      fold(false);
+      return;
+    }
+    const style = getComputedStyle(pads);
+    // The pad list's box includes its negative margins (−6 px each side), which
+    // add up to one row gap: n rows fit in n × (row + gap).
+    const rowStep = parseFloat(style.gridAutoRows) + parseFloat(style.rowGap);
+    fold(padRoomUnfolded() < MIN_PAD_ROWS * rowStep - 0.5);
+  }
+
+  /** Folds the header and the collection away (true) or shows them again (false). */
+  function fold(folded) {
+    if (folded === top.classList.contains('is-folded')) return;
+    top.classList.add('is-clipped');
+    top.classList.toggle('is-folded', folded);
+    top.inert = folded;
+    // Without animation there is no transitionend (see below).
+    if (!folded && reducedMotion.matches) top.classList.remove('is-clipped');
+  }
+
+  // Unfolded: let the drop-down menus overflow again once the transition is over.
+  top.addEventListener('transitionend', (event) => {
+    if (event.target === top && event.propertyName === 'grid-template-rows'
+        && !top.classList.contains('is-folded')) {
+      top.classList.remove('is-clipped');
+    }
+  });
+
+  // Rotating a tablet or resizing the window can change the decision while playing.
+  addEventListener('resize', updateFold);
 
   renderPads();
 

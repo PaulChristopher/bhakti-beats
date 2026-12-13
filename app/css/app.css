@@ -137,6 +137,41 @@ input {
   text-align: center;
 }
 
+/* ---------- Top: header and rhythm collection, folded away while playing ---------- */
+
+/* Folds via the grid track (1fr → 0fr), which can be animated without knowing the
+   height. The negative margin removes the page gap below the folded block.
+   .is-clipped hides the overflow while folding; it must not stay while unfolded,
+   or it would cut off the menus that drop down from the header and the combobox. */
+.bb-top {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 0.25s ease, margin-bottom 0.25s ease, opacity 0.25s ease;
+}
+
+.bb-top-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 0;
+}
+
+.bb-top.is-clipped .bb-top-inner {
+  overflow: hidden;
+}
+
+.bb-top.is-folded {
+  grid-template-rows: 0fr;
+  margin-bottom: -14px;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bb-top {
+    transition: none;
+  }
+}
+
 /* ---------- Header ---------- */
 
 .bb-header {
