@@ -8,6 +8,7 @@
 
 import { APP_VERSION } from './version.js';
 import { addUpdatedFrom } from './release-notes.js';
+import { isStandalone } from './compat.js';
 
 const LOCAL_HOSTS = ['localhost', '127.0.0.1', '[::1]'];
 const UPDATE_CHECK_INTERVAL_MS = 60 * 60 * 1000;
@@ -70,7 +71,9 @@ export async function registerServiceWorker({ onOfflineReady, onUpdateReady }) {
   setInterval(checkForUpdate, UPDATE_CHECK_INTERVAL_MS);
 
   // Ask the browser not to delete the cache when storage gets low.
-  if (navigator.storage?.persist) {
+  // Only in the installed app: there Chrome and Safari decide silently, while
+  // Firefox would show a permission prompt in a normal tab.
+  if (isStandalone() && navigator.storage?.persist) {
     navigator.storage.persist().catch(() => {});
   }
 

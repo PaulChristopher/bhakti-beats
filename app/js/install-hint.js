@@ -8,11 +8,14 @@
 //   does not fire and the banner stays hidden.
 // - iOS / iPadOS in Safari: there is no install event; the banner explains
 //   "Add to Home Screen".
+// - Firefox for Android: no install event either; the banner explains the
+//   browser menu. Firefox on the desktop cannot install apps: no banner.
 // - "Not now" hides the banner for this visit only (version 1 stores no data).
 
-import { isIOS, isStandalone } from './compat.js';
+import { isFirefoxAndroid, isIOS, isStandalone } from './compat.js';
 
 const IOS_TEXT = 'Install Bhakti Beats for offline use: tap the Share button, then “Add to Home Screen”.';
+const FIREFOX_ANDROID_TEXT = 'Install Bhakti Beats for offline use: open the browser menu ⋮, then “Add to Home screen”.';
 
 /**
  * Must be called early (before sounds are loaded), so that the
@@ -59,8 +62,9 @@ export function setupInstallHint({ banner, text, later, install }) {
 
   window.addEventListener('appinstalled', suppress);
 
-  if (isIOS()) {
-    text.textContent = IOS_TEXT;
+  const manualText = isIOS() ? IOS_TEXT : isFirefoxAndroid() ? FIREFOX_ANDROID_TEXT : null;
+  if (manualText) {
+    text.textContent = manualText;
     install.hidden = true;
     show();
   }

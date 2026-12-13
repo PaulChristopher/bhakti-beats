@@ -7,6 +7,12 @@ export function isIOS() {
     || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 }
 
+// Firefox for Android: no "beforeinstallprompt", installing works only via
+// the browser menu. Chrome-based browsers never contain "Firefox/".
+export function isFirefoxAndroid() {
+  return /Android/.test(navigator.userAgent) && /Firefox\//.test(navigator.userAgent);
+}
+
 export function isStandalone() {
   return window.matchMedia('(display-mode: standalone)').matches
     || navigator.standalone === true;
