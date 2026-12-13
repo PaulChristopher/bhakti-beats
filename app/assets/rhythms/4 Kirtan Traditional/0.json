@@ -1,0 +1,17 @@
+{
+  "meta": {
+    "name": "Kaharva Slow",
+    "description": "8 matra tala, kartal slow beat",
+    "length": 8
+  },
+  "beats": {
+    "1": ["mridanga-dha", "kartal-open"],
+    "2": ["mridanga-gha"],
+    "3": ["mridanga-na", "kartal-closed"],
+    "4": ["mridanga-ti", "kartal-closed"],
+    "5": ["mridanga-na", "kartal-open"],
+    "6": ["mridanga-ka"],
+    "7": ["mridanga-dhin", "kartal-closed"],
+    "8": ["mridanga-na", "kartal-closed"]
+  }
+}

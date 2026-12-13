@@ -1,0 +1,24 @@
+{
+  "meta": {
+    "name": "Bhajani Slow",
+    "description": "8 matra tala, kartal slow beat",
+    "length": 8
+  },
+  "beats": {
+    "1": ["mridanga-dhin", "kartal-open"],
+    "2": ["mridanga-ta"],
+    "2.5": ["mridanga-dhin"],
+    "3": ["kartal-closed"],
+    "3.5": ["mridanga-dhin"],
+    "4": ["mridanga-ta", "kartal-closed"],
+    "4.5": [],
+    "5": ["mridanga-ti", "kartal-open"],
+    "5.5": [],
+    "6": ["mridanga-ta"],
+    "6.5": ["mridanga-ti"],
+    "7": ["kartal-closed"],
+    "7.5": ["mridanga-ti"],
+    "8": ["mridanga-ta", "kartal-closed"],
+    "8.5": []
+  }
+}

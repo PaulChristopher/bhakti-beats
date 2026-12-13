@@ -1,0 +1,25 @@
+{
+  "meta": {
+    "name": "Bhajani Fast",
+    "description": "8 matra tala, kartal fast beat",
+    "length": 8
+  },
+  "beats": {
+    "1": ["mridanga-dhin", "kartal-closed"],
+    "1.5": [],
+    "2": ["mridanga-ta", "kartal-open"],
+    "2.5": ["mridanga-dhin", "kartal-open"],
+    "3": ["kartal-closed"],
+    "3.5": ["mridanga-dhin"],
+    "4": ["mridanga-ta", "kartal-open"],
+    "4.5": ["kartal-open"],
+    "5": ["mridanga-ti", "kartal-closed"],
+    "5.5": [],
+    "6": ["mridanga-ta", "kartal-open"],
+    "6.5": ["mridanga-ti", "kartal-open"],
+    "7": ["kartal-closed"],
+    "7.5": ["mridanga-ti"],
+    "8": ["mridanga-ta", "kartal-open"],
+    "8.5": ["kartal-open"]
+  }
+}

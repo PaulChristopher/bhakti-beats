@@ -1,0 +1,25 @@
+{
+  "meta": {
+    "name": "Kaharva Fast",
+    "description": "8 matra tala, kartal fast beat",
+    "length": 8
+  },
+  "beats": {
+    "1": ["mridanga-dha", "kartal-closed"],
+    "1.5": [],
+    "2": ["mridanga-gha", "kartal-open"],
+    "2.5": ["kartal-open"],
+    "3": ["mridanga-na", "kartal-closed"],
+    "3.5": [],
+    "4": ["mridanga-ti", "kartal-open"],
+    "4.5": ["kartal-open"],
+    "5": ["mridanga-na", "kartal-closed"],
+    "5.5": [],
+    "6": ["mridanga-ka", "kartal-open"],
+    "6.5": ["kartal-open"],
+    "7": ["mridanga-dhin", "kartal-closed"],
+    "7.5": [],
+    "8": ["mridanga-na", "kartal-open"],
+    "8.5": ["kartal-open"]
+  }
+}

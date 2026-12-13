@@ -1,0 +1,29 @@
+{
+  "meta": {
+    "name": "Daspahira Slow",
+    "description": "16 matra tala, kartal slow beat",
+    "length": 16
+  },
+  "beats": {
+    "1": ["mridanga-dha", "kartal-open"],
+    "2": [],
+    "3": ["mridanga-ti", "kartal-closed"],
+    "4": ["mridanga-ta", "kartal-closed"],
+    "5": ["mridanga-ta", "kartal-open"],
+    "6": ["mridanga-ra"],
+    "6.5": ["mridanga-ti"],
+    "7": ["mridanga-ra", "kartal-closed"],
+    "7.5": ["mridanga-ti"],
+    "8": ["mridanga-ta", "kartal-closed"],
+    "9": ["mridanga-ka", "kartal-open"],
+    "10": ["mridanga-ti"],
+    "10.5": ["mridanga-ka"],
+    "11": ["mridanga-ta", "kartal-closed"],
+    "11.5": ["mridanga-gha"],
+    "12": ["mridanga-dha", "kartal-closed"],
+    "13": ["mridanga-dhin", "kartal-open"],
+    "14": ["mridanga-dha"],
+    "15": ["mridanga-dhin", "kartal-closed"],
+    "16": ["mridanga-dha", "kartal-closed"]
+  }
+}

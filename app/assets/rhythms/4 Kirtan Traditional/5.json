@@ -1,0 +1,41 @@
+{
+  "meta": {
+    "name": "Daspahira Fast",
+    "description": "16 matra tala, kartal fast beat",
+    "length": 16
+  },
+  "beats": {
+    "1": ["mridanga-dha", "kartal-closed"],
+    "1.5": [],
+    "2": ["kartal-open"],
+    "2.5": ["kartal-open"],
+    "3": ["mridanga-ti", "kartal-closed"],
+    "3.5": [],
+    "4": ["mridanga-ta", "kartal-open"],
+    "4.5": ["kartal-open"],
+    "5": ["mridanga-ta", "kartal-closed"],
+    "5.5": [],
+    "6": ["mridanga-ra", "kartal-open"],
+    "6.5": ["mridanga-ti", "kartal-open"],
+    "7": ["mridanga-ra", "kartal-closed"],
+    "7.5": ["mridanga-ti"],
+    "8": ["mridanga-ta", "kartal-open"],
+    "8.5": ["kartal-open"],
+    "9": ["mridanga-ka", "kartal-closed"],
+    "9.5": [],
+    "10": ["mridanga-ti", "kartal-open"],
+    "10.5": ["mridanga-ka", "kartal-open"],
+    "11": ["mridanga-ta", "kartal-closed"],
+    "11.5": ["mridanga-gha"],
+    "12": ["mridanga-dha", "kartal-open"],
+    "12.5": ["kartal-open"],
+    "13": ["mridanga-dhin", "kartal-closed"],
+    "13.5": [],
+    "14": ["mridanga-dha", "kartal-open"],
+    "14.5": ["kartal-open"],
+    "15": ["mridanga-dhin", "kartal-closed"],
+    "15.5": [],
+    "16": ["mridanga-dha", "kartal-open"],
+    "16.5": ["kartal-open"]
+  }
+}
