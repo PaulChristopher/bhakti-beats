@@ -15,6 +15,7 @@ import { setupControls } from './controls.js';
 import { setupTempo } from './tempo.js';
 import { setupBeatDisplay } from './beat-display.js';
 import { setupMenu } from './menu.js';
+import { showReleaseNotes } from './release-notes.js';
 
 const SOUND_NAMES = [
   'mridanga-dha', 'mridanga-dhin', 'mridanga-ga', 'mridanga-gha', 'mridanga-gin',
@@ -99,6 +100,9 @@ async function main() {
       donate: document.getElementById('donate-dialog'),
     },
   });
+
+  // After "Update now": what's new in this version (only once, nothing stored).
+  showReleaseNotes(document.getElementById('release-notes-dialog'));
 
   const engine = new AudioEngine();
   const player = new RhythmPlayer(engine);

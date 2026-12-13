@@ -43,9 +43,10 @@ Then open `docs/index.html` with Live Server and add `?sw` to the URL, e.g. `htt
 ## Publish
 
 1. Raise `APP_VERSION` in `app/js/version.js` (and `version` in `package.json`).
-2. `npm run build`
-3. Commit everything including `docs/` and push to `main`.
-4. Once: GitHub → repository → Settings → Pages → "Deploy from a branch" → `main` / `/docs`.
+2. Optional: add a `<section data-version="…">` for the new version to `app/release-notes.html`. Users see it once after "Update now" ("What's new"); without a section no dialog appears.
+3. `npm run build`
+4. Commit everything including `docs/` and push to `main`.
+5. Once: GitHub → repository → Settings → Pages → "Deploy from a branch" → `main` / `/docs`.
 
 ## Update Bootstrap
 

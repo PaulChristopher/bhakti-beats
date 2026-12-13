@@ -37,7 +37,7 @@ function mailUrl(subject, body = '') {
  * which shows a fade at its bottom edge (app.css). Checked on scroll and
  * whenever the size changes, which includes opening the dialog.
  */
-function watchOverflow(body) {
+export function watchOverflow(body) {
   if (!body) return;
   const update = () => {
     body.classList.toggle('has-more', body.scrollHeight - body.scrollTop - body.clientHeight > 2);

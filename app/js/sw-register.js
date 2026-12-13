@@ -6,6 +6,9 @@
 //   chooses "Later" or forgets, the banner appears again on the next start,
 //   because the new service worker is still waiting.
 
+import { APP_VERSION } from './version.js';
+import { addUpdatedFrom } from './release-notes.js';
+
 const LOCAL_HOSTS = ['localhost', '127.0.0.1', '[::1]'];
 const UPDATE_CHECK_INTERVAL_MS = 60 * 60 * 1000;
 
@@ -31,7 +34,9 @@ export async function registerServiceWorker({ onOfflineReady, onUpdateReady }) {
     navigator.serviceWorker.addEventListener('controllerchange', () => {
       if (reloading) return;
       reloading = true;
-      location.reload();
+      // Tells the new version which version was running, for "What's new"
+      // (release-notes.js). Other parameters such as "?sw" stay.
+      location.replace(addUpdatedFrom(location.href, APP_VERSION));
     });
     worker.postMessage({ type: 'SKIP_WAITING' });
   };
