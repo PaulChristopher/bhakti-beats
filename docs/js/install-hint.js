@@ -11,6 +11,9 @@
 // - Firefox for Android: no install event either; the banner explains the
 //   browser menu. Firefox on the desktop cannot install apps: no banner.
 // - "Not now" hides the banner for this visit only (version 1 stores no data).
+// - Only one banner at a time: update banner > speaker tip > install hint.
+//   The speaker tip blocks this hint for a while (setBlocked), the update
+//   banner ends it for this visit (suppress).
 
 import { isFirefoxAndroid, isIOS, isStandalone } from './compat.js';
 
@@ -26,11 +29,15 @@ const FIREFOX_ANDROID_TEXT = 'Install Bhakti Beats for offline use: open the bro
  * @param {HTMLElement} elements.text
  * @param {HTMLButtonElement} elements.later
  * @param {HTMLButtonElement} elements.install
- * @returns {{ suppress: () => void }} suppress – hide the hint for this visit
+ * @returns {{ suppress: () => void, setBlocked: (blocked: boolean) => void }}
+ *   suppress – hide the hint for this visit
+ *   setBlocked – hide it while another banner is shown, then show it again
  */
 export function setupInstallHint({ banner, text, later, install }) {
   let dismissed = isStandalone();
   let deferredPrompt = null;
+  let wanted = false;
+  let blocked = false;
 
   const hide = () => {
     banner.hidden = true;
@@ -40,7 +47,13 @@ export function setupInstallHint({ banner, text, later, install }) {
     hide();
   };
   const show = () => {
-    if (!dismissed) banner.hidden = false;
+    wanted = true;
+    if (!dismissed && !blocked) banner.hidden = false;
+  };
+  const setBlocked = (value) => {
+    blocked = value;
+    if (blocked) hide();
+    else if (wanted) show();
   };
 
   later.addEventListener('click', suppress);
@@ -69,5 +82,5 @@ export function setupInstallHint({ banner, text, later, install }) {
     show();
   }
 
-  return { suppress };
+  return { suppress, setBlocked };
 }

@@ -6,6 +6,7 @@ import '../vendor/bootstrap/js/bootstrap.bundle.min.js';
 
 import { checkCompatibility } from './compat.js';
 import { setupInstallHint } from './install-hint.js';
+import { setupSpeakerHint } from './speaker-hint.js';
 import { registerServiceWorker } from './sw-register.js';
 import { keepScreenAwake } from './wake-lock.js';
 import { AudioEngine } from './audio-engine.js';
@@ -36,6 +37,8 @@ const elements = {
   installText: document.getElementById('install-text'),
   installLater: document.getElementById('install-later'),
   installNow: document.getElementById('install-now'),
+  speakerBanner: document.getElementById('speaker-banner'),
+  speakerOk: document.getElementById('speaker-ok'),
   updateBanner: document.getElementById('update-banner'),
   updateNow: document.getElementById('update-now'),
   updateLater: document.getElementById('update-later'),
@@ -64,8 +67,17 @@ const installHint = setupInstallHint({
   install: elements.installNow,
 });
 
+// Speaker tip at the first rhythm (browser only); waits for the pads.
+const speakerHint = setupSpeakerHint({
+  banner: elements.speakerBanner,
+  ok: elements.speakerOk,
+  pads: elements.pads,
+  installHint,
+});
+
 function showUnsupported(missing) {
   installHint.suppress();
+  speakerHint.suppress();
   elements.app.hidden = true;
   elements.unsupported.hidden = false;
   elements.unsupportedDetails.textContent = `Missing: ${missing.join(', ')}.`;
@@ -135,8 +147,9 @@ async function main() {
       elements.offlineStatus.textContent = 'Ready for offline use.';
     },
     onUpdateReady: (applyUpdate) => {
-      // The update banner takes precedence over the install hint.
+      // The update banner takes precedence over the other banners.
       installHint.suppress();
+      speakerHint.suppress();
       elements.updateBanner.hidden = false;
       elements.updateNow.onclick = () => {
         if (controls) controls.reset();
