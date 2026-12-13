@@ -55,6 +55,10 @@ npm install
 npm run vendor
 ```
 
+## Contributions
+
+Code contributions and pull requests are not accepted. Bug reports and ideas are welcome as issues (in the app: Menu → Report a problem).
+
 ## License
 
 PolyForm Noncommercial 1.0.0, see [LICENSE](LICENSE).
