@@ -3,9 +3,9 @@
 //
 // 1. Check all rhythms and write app/assets/rhythms/index.json (stops on errors)
 // 2. Copy app/ to docs/
-// 3. Copy the Workbox runtime to docs/workbox/
+// 3. Copy the Workbox runtime and its MIT license to docs/workbox/
 // 4. Insert the list of all files with revisions into docs/sw.js
-import { cpSync, readdirSync, renameSync, rmSync } from 'node:fs';
+import { copyFileSync, cpSync, readdirSync, renameSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { copyWorkboxLibraries, injectManifest } from 'workbox-build';
@@ -21,12 +21,15 @@ cpSync(appDir, docsDir, { recursive: true });
 
 const workboxFolder = await copyWorkboxLibraries(docsDir);
 renameSync(join(docsDir, workboxFolder), join(docsDir, 'workbox'));
-// Only the production builds are used (debug: false in sw.js).
+// Only the production builds are used (debug: false in sw.js). The Google
+// Analytics module is never loaded; drop it so nobody suspects tracking.
 for (const file of readdirSync(join(docsDir, 'workbox'))) {
-  if (file.includes('.dev.') || file.endsWith('.map')) {
+  if (file.includes('.dev.') || file.endsWith('.map') || file.startsWith('workbox-offline-ga.')) {
     rmSync(join(docsDir, 'workbox', file));
   }
 }
+// The MIT license requires shipping the copyright notice (same file in all Workbox packages).
+copyFileSync(join(root, 'node_modules', 'workbox-sw', 'LICENSE'), join(docsDir, 'workbox', 'LICENSE'));
 // Not needed in the published app.
 rmSync(join(docsDir, 'assets', 'sounds', 'readme.txt'), { force: true });
 
