@@ -26,6 +26,10 @@
 /* ---------- Design tokens ---------- */
 
 :root {
+  /* Light design only: no dark scrollbars or form controls. On :root, because
+     Bootstrap's own :root rule is not in a layer and would win over html. */
+  color-scheme: light;
+
   --bb-cream: #FBF1E3;
   --bb-cream-light: #FFF8EE;
   --bb-sand: #F4E0C2;
@@ -776,15 +780,15 @@ input {
   box-shadow: 0 8px 24px rgba(58, 36, 51, 0.18);
 }
 
-:is(.bb-banner, .bb-dialog) .btn-solid,
-:is(.bb-banner, .bb-dialog) .btn-outline {
+:is(.bb-banner, .bb-dialog, .unsupported) .btn-solid,
+:is(.bb-banner, .bb-dialog, .unsupported) .btn-outline {
   flex: none;
   min-height: 40px;
   font-weight: 700;
   border-radius: 20px;
 }
 
-:is(.bb-banner, .bb-dialog) .btn-solid {
+:is(.bb-banner, .bb-dialog, .unsupported) .btn-solid {
   color: var(--bb-white);
   background-color: var(--bb-terracotta);
   border-color: var(--bb-terracotta);
@@ -869,6 +873,7 @@ input {
 }
 
 .bb-dialog .btn-solid,
+.unsupported .btn-solid,
 .bb-dialog .btn-outline {
   min-height: var(--bb-tap);
   padding-inline: 20px;
@@ -1048,11 +1053,53 @@ input {
 /* ---------- Not supported / portrait only ---------- */
 
 .unsupported {
+  /* Also shown by old browsers: no newer CSS here (inset, dvh, nesting, Bootstrap). */
   position: fixed;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   z-index: 2000;
   background: var(--bb-cream);
+  color: var(--bb-aubergine);
+  font-family: var(--bb-font-sans);
+  font-size: 17px;
+  line-height: 1.45;
   overflow: auto;
+}
+
+.bb-unsupported-body {
+  max-width: 440px;
+  margin: 0 auto;
+  padding: 48px 20px;
+}
+
+.bb-unsupported-body h1 {
+  margin: 0 0 24px;
+  font-family: var(--bb-font-serif);
+  font-size: 28px;
+}
+
+.bb-unsupported-body h2 {
+  margin: 0 0 8px;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.bb-unsupported-body p {
+  margin: 0 0 14px;
+}
+
+.bb-unsupported-link {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  -webkit-user-select: all;
+  user-select: all;
+}
+
+.bb-unsupported-note {
+  color: var(--bb-plum);
+  font-size: 15px;
 }
 
 .rotate-hint {

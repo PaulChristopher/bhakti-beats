@@ -4,7 +4,7 @@
 // is registered on the document before ours, so our handlers see the new state.
 import '../vendor/bootstrap/js/bootstrap.bundle.min.js';
 
-import { checkCompatibility } from './compat.js';
+import { checkCompatibility, isEmbeddedBrowser, isIOS } from './compat.js';
 import { setupInstallHint } from './install-hint.js';
 import { setupSpeakerHint } from './speaker-hint.js';
 import { registerServiceWorker } from './sw-register.js';
@@ -83,6 +83,29 @@ function showUnsupported(missing) {
   elements.app.hidden = true;
   elements.unsupported.hidden = false;
   elements.unsupportedDetails.textContent = `Missing: ${missing.join(', ')}.`;
+  if (isEmbeddedBrowser(missing)) showOpenInBrowser();
+}
+
+/** The link was opened inside another app (or in a private tab): explain the way out. */
+function showOpenInBrowser() {
+  const browser = isIOS() ? 'Safari' : /Android/.test(navigator.userAgent) ? 'Chrome' : 'your browser';
+  const link = location.origin + location.pathname;
+  const linkText = document.getElementById('open-in-browser-link');
+  const copy = document.getElementById('open-in-browser-copy');
+  for (const element of document.querySelectorAll('[data-browser-name]')) element.textContent = browser;
+  linkText.textContent = link;
+  document.getElementById('unsupported-old').hidden = true;
+  document.getElementById('open-in-browser').hidden = false;
+  copy.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(link);
+      copy.textContent = 'Link copied';
+    } catch {
+      // Not allowed here: select the link, so that it can be copied by hand.
+      getSelection().selectAllChildren(linkText);
+      copy.textContent = 'Please copy the selected link';
+    }
+  });
 }
 
 function showWarnings(warnings) {

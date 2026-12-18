@@ -11,7 +11,7 @@ URL: https://paulchristopher.github.io/bhakti-beats/
 | `app/` | Source code of the app – edit here |
 | `docs/` | Build output, published by GitHub Pages – do not edit by hand |
 | `sources/` | Local working material (original sounds and icons) – not in git |
-| `scripts/` | `build.mjs` (production build), `rhythms-index.mjs` (checks the rhythms, writes `app/assets/rhythms/index.json`), `vendor.mjs` (copies Bootstrap to `app/vendor/`) |
+| `scripts/` | `build.mjs` (production build), `rhythms-index.mjs` (checks the rhythms, writes `app/assets/rhythms/index.json`), `vendor.mjs` (copies Bootstrap to `app/vendor/`, with light colors only) |
 
 ## Development
 

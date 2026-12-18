@@ -28,11 +28,22 @@
 <body>
   <!-- Shown when the browser does not meet the minimum requirements (see js/compat.js). -->
   <div id="unsupported" class="unsupported" hidden>
-    <div class="container py-4">
+    <div class="bb-unsupported-body">
       <h1>Bhakti Beats</h1>
-      <p><strong>Your browser is not supported.</strong></p>
-      <p>Bhakti Beats needs iOS / iPadOS 16.4 or newer (Safari) or a current version of Chrome on Android.</p>
-      <p id="unsupported-details" class="text-sm"></p>
+      <div id="unsupported-old">
+        <h2>Your browser is not supported.</h2>
+        <p>Bhakti Beats needs iOS / iPadOS 16.4 or newer (Safari) or a current version of Chrome on Android.</p>
+        <p>On an iPhone or iPad, look for an update in Settings → General → Software Update. Installing another browser does not help there.</p>
+        <p id="unsupported-details" class="bb-unsupported-note"></p>
+      </div>
+      <!-- Link opened inside another app, e.g. a messenger (js/app.js). -->
+      <div id="open-in-browser" hidden>
+        <h2>Please open this page in <span data-browser-name>your browser</span>.</h2>
+        <p>You probably opened the link inside another app, such as a messenger. Bhakti Beats can't run there. Copy the link and open it in <span data-browser-name>your browser</span>.</p>
+        <p id="open-in-browser-link" class="bb-unsupported-link"></p>
+        <p><button type="button" id="open-in-browser-copy" class="btn-solid theme-primary">Copy link</button></p>
+        <p class="bb-unsupported-note">Already in <span data-browser-name>your browser</span>? Then use a normal tab instead of a private one.</p>
+      </div>
     </div>
   </div>
 
@@ -353,10 +364,16 @@
     </div>
   </dialog>
 
-  <!-- Browsers without ES module support run only this script. -->
-  <script nomodule>
-    document.getElementById('app').hidden = true;
-    document.getElementById('unsupported').hidden = false;
+  <!-- Too old browsers (e.g. iOS before 16.4) cannot even read the app's modules, so
+       js/compat.js never runs there. This check must stay plain, old JavaScript: static
+       blocks are used by Bootstrap and came with Safari 16.4. -->
+  <script>
+    try {
+      new Function('class A { static { } }');
+    } catch (error) {
+      document.getElementById('app').hidden = true;
+      document.getElementById('unsupported').hidden = false;
+    }
   </script>
   <noscript>
     <p class="container">Bhakti Beats needs JavaScript.</p>
