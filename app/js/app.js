@@ -14,6 +14,7 @@ import { loadRhythmBanks } from './rhythm.js';
 import { RhythmPlayer } from './rhythm-player.js';
 import { setupControls } from './controls.js';
 import { setupTempo } from './tempo.js';
+import { setupKeyboard } from './keyboard.js';
 import { setupBeatDisplay } from './beat-display.js';
 import { setupMenu } from './menu.js';
 import { showReleaseNotes } from './release-notes.js';
@@ -129,7 +130,10 @@ async function main() {
     range: elements.tempoRange,
     down: elements.tempoDown,
     up: elements.tempoUp,
+    audibleTime: (time) => engine.audibleTime(time),
   });
+  // 2-key macro pad (or any keyboard): start, pause, next rhythm, tap tempo
+  setupKeyboard({ getControls: () => controls, tempo });
   setupBeatDisplay({
     player,
     engine,

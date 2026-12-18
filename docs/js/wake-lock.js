@@ -3,7 +3,8 @@
 //
 // The system releases the lock when the app goes to the background; it is
 // requested again when the app becomes visible. Some browsers only grant it
-// after a user interaction, so it is also requested on the first touch.
+// after a user interaction, so it is also requested on the first touch
+// or key press.
 //
 // TODO: Fallback for iOS versions where Wake Lock does not work in installed
 // PWAs (hidden, muted, looping video). Test on real devices first.
@@ -33,4 +34,5 @@ export function keepScreenAwake() {
   acquire();
   document.addEventListener('visibilitychange', acquire);
   document.addEventListener('pointerdown', acquire, { once: true, capture: true });
+  document.addEventListener('keyup', acquire, { once: true, capture: true });
 }

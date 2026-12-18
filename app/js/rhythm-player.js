@@ -14,6 +14,9 @@
 //   anchorTime + (p − anchorBeat) × secondsPerBeat.
 // setBpm() moves the anchor to the end of what is already scheduled, so a new
 // tempo applies from the next hit that is not scheduled yet, without a jump.
+// After a series of taps the beat also moves towards the taps (setBpm with
+// `tapTime`): for the length of one beat it then runs a little faster or slower
+// ("catch-up", until catchUpEnd), after that in the exact tempo.
 // Each anchor is also kept as a "segment" for the display (beatAt()).
 
 const TIMER_INTERVAL_MS = 25;
@@ -22,6 +25,8 @@ const LOOKAHEAD_S = 0.15;
 const LATE_TOLERANCE_S = 0.02;
 const START_DELAY_S = 0.05;
 const STOP_FADE_S = 0.03;
+/** Share of the distance between beat and tap that one tap corrects. */
+const FOLLOW_GAIN = 0.7;
 /** Segments older than this (behind the audio clock) are dropped. */
 const SEGMENT_KEEP_S = 2;
 
@@ -32,7 +37,35 @@ const SEGMENT_KEEP_S = 2;
  * @property {number} anchorTime
  * @property {number} anchorBeat
  * @property {number} secondsPerBeat
+ * @property {number} catchUpEnd – until this time the beat runs with catchUpSecondsPerBeat
+ * @property {number} catchUpSecondsPerBeat
  */
+
+/** Time of a beat position. @param {Omit<Segment, 'time' | 'rhythm'>} grid @param {number} beat */
+function timeOfBeat(grid, beat) {
+  const time = grid.anchorTime + (beat - grid.anchorBeat) * grid.catchUpSecondsPerBeat;
+  if (grid.catchUpEnd > grid.anchorTime && time <= grid.catchUpEnd) return time;
+  const { start, startBeat } = exactPart(grid);
+  return start + (beat - startBeat) * grid.secondsPerBeat;
+}
+
+/** Beat position at a time (the reverse of timeOfBeat). @param {Omit<Segment, 'time' | 'rhythm'>} grid @param {number} time */
+function beatOfTime(grid, time) {
+  if (grid.catchUpEnd > grid.anchorTime && time <= grid.catchUpEnd) {
+    return grid.anchorBeat + (time - grid.anchorTime) / grid.catchUpSecondsPerBeat;
+  }
+  const { start, startBeat } = exactPart(grid);
+  return startBeat + (time - start) / grid.secondsPerBeat;
+}
+
+/** Where the exact tempo begins: at the end of the catch-up, or at the anchor without one. */
+function exactPart(grid) {
+  if (grid.catchUpEnd <= grid.anchorTime) return { start: grid.anchorTime, startBeat: grid.anchorBeat };
+  return {
+    start: grid.catchUpEnd,
+    startBeat: grid.anchorBeat + (grid.catchUpEnd - grid.anchorTime) / grid.catchUpSecondsPerBeat,
+  };
+}
 
 export class RhythmPlayer {
   /**
@@ -58,6 +91,8 @@ export class RhythmPlayer {
     this.output = null;
     this.anchorTime = 0;
     this.anchorBeat = 1;
+    this.catchUpEnd = 0;
+    this.catchUpSecondsPerBeat = this.secondsPerBeat;
     /** Everything before this time is scheduled. */
     this.scheduledUntil = 0;
     /** @type {Segment[]} */
@@ -72,14 +107,24 @@ export class RhythmPlayer {
    * Sets the tempo. While playing, it applies from the next hit that is not
    * scheduled yet (at most 150 ms ahead).
    * @param {number} bpm – any value, not rounded
+   * @param {number} [tapTime] – audible time of a tap: the beat moves towards it
    */
-  setBpm(bpm) {
+  setBpm(bpm, tapTime) {
     if (this.isPlaying) {
       const time = Math.max(this.scheduledUntil, this.anchorTime);
-      this.anchorBeat += (time - this.anchorTime) / this.secondsPerBeat;
+      this.anchorBeat = beatOfTime(this, time);
       this.anchorTime = time;
       this.bpm = bpm;
       this.secondsPerBeat = 60 / bpm;
+      this.catchUpEnd = 0;
+      if (tapTime !== undefined) {
+        // If the tap was exactly on a beat, the position would now be a whole number
+        // plus this; the nearest beat counts, so the distance is within ± half a beat.
+        const distance = (time - tapTime) / this.secondsPerBeat - this.anchorBeat;
+        const shift = FOLLOW_GAIN * (distance - Math.round(distance));
+        this.catchUpEnd = time + this.secondsPerBeat;
+        this.catchUpSecondsPerBeat = this.secondsPerBeat / (1 + shift);
+      }
       this.addSegment(time, this.rhythm);
     } else {
       this.bpm = bpm;
@@ -98,6 +143,7 @@ export class RhythmPlayer {
     this.output = this.engine.createOutput();
     this.anchorTime = this.engine.currentTime + START_DELAY_S;
     this.anchorBeat = 1;
+    this.catchUpEnd = 0;
     this.eventIndex = 0;
     this.segments = [];
     this.addSegment(this.anchorTime, rhythm);
@@ -106,7 +152,16 @@ export class RhythmPlayer {
     this.tick();
   }
 
-  /** Stops at once with a short fade-out. */
+  /** Stops playing: no new hits, the ones that can be heard ring out naturally. */
+  pause() {
+    this.segments = [];
+    if (!this.isPlaying) return;
+    this.halt();
+    this.engine.cancelPending();
+    this.output = null; // stays connected for the ringing samples
+  }
+
+  /** Stops at once with a short fade-out (silence, e.g. before an update). */
   stop() {
     this.segments = [];
     if (!this.isPlaying) return;
@@ -146,10 +201,7 @@ export class RhythmPlayer {
       segment = s;
     }
     if (!segment.rhythm) return null;
-    return {
-      rhythm: segment.rhythm,
-      beat: segment.anchorBeat + (time - segment.anchorTime) / segment.secondsPerBeat,
-    };
+    return { rhythm: segment.rhythm, beat: beatOfTime(segment, time) };
   }
 
   /** @param {number} time @param {import('./rhythm.js').Rhythm | null} rhythm */
@@ -160,12 +212,14 @@ export class RhythmPlayer {
       anchorTime: this.anchorTime,
       anchorBeat: this.anchorBeat,
       secondsPerBeat: this.secondsPerBeat,
+      catchUpEnd: this.catchUpEnd,
+      catchUpSecondsPerBeat: this.catchUpSecondsPerBeat,
     });
   }
 
   /** @param {number} position */
   timeOf(position) {
-    return this.anchorTime + (position - this.anchorBeat) * this.secondsPerBeat;
+    return timeOfBeat(this, position);
   }
 
   tick() {

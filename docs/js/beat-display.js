@@ -127,18 +127,6 @@ export function setupBeatDisplay({ player, engine, fan, tempo, ring, getBpm, get
     ring.classList.toggle('is-beat', on);
   }
 
-  /** Time on the AudioContext clock that can be heard right now. */
-  function audibleTime() {
-    const { context } = engine;
-    if (typeof context.getOutputTimestamp === 'function') {
-      const { contextTime, performanceTime } = context.getOutputTimestamp();
-      if (contextTime !== undefined && performanceTime) {
-        return contextTime + (performance.now() - performanceTime) / 1000;
-      }
-    }
-    return context.currentTime - (context.outputLatency || context.baseLatency || 0);
-  }
-
   function frame() {
     const now = performance.now();
     const bpm = getBpm();
@@ -150,7 +138,7 @@ export function setupBeatDisplay({ player, engine, fan, tempo, ring, getBpm, get
       idleBpm = bpm;
     }
 
-    const playing = player.beatAt(audibleTime());
+    const playing = player.beatAt(engine.audibleTime());
     if (playing) {
       const { rhythm, beat } = playing;
       buildFan(rhythm.length);

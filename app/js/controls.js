@@ -134,9 +134,10 @@ export function setupControls({ player, engine, banks, top, collection, collecti
     render();
   }
 
-  transport.addEventListener('click', () => {
+  /** Pauses the playing rhythm at once, or starts the paused one again from beat 1. */
+  function togglePause() {
     if (state === 'playing') {
-      player.stop();
+      player.pause();
       state = 'paused';
       pending = null;
       ending = false;
@@ -144,7 +145,26 @@ export function setupControls({ player, engine, banks, top, collection, collecti
       start(current);
     }
     render();
-  });
+  }
+  transport.addEventListener('click', togglePause);
+
+  /** Queues the rhythm after the queued (or playing) one; after the last comes the first. */
+  function queueNext() {
+    if (state !== 'playing') return;
+    const { rhythms } = bank;
+    const next = rhythms[(rhythms.indexOf(pending ?? current) + 1) % rhythms.length];
+    // Back at the playing rhythm: nothing is queued, it just keeps playing.
+    pending = next === current ? null : next;
+    ending = false;
+    updateNext();
+    render();
+    showPad(next);
+  }
+
+  /** Scrolls the pad of `rhythm` into view (it was not tapped, so it may be hidden). */
+  function showPad(rhythm) {
+    [...pads.children].find((pad) => pad.dataset.rhythm === rhythm?.id)?.scrollIntoView({ block: 'nearest' });
+  }
 
   player.onCycleEnd = (next) => {
     if (next === null) {
@@ -244,6 +264,20 @@ export function setupControls({ player, engine, banks, top, collection, collecti
       reset();
       render();
     },
+    get isPlaying() {
+      return state === 'playing';
+    },
+    /** Keyboard: like Pause/Restart; with nothing selected, starts the first rhythm. */
+    startOrPause() {
+      if (state !== 'idle') {
+        togglePause();
+      } else if (bank?.rhythms.length) {
+        start(bank.rhythms[0]);
+        render();
+      }
+      showPad(current);
+    },
+    queueNext,
     /** The rhythm paused with "Pause" (shown unlit in the lotus fan), otherwise null. */
     get pausedRhythm() {
       return state === 'paused' ? current : null;

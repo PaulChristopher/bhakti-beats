@@ -32,8 +32,25 @@ const DRAG_THRESHOLD_PX = 8;
 
 /** A pause between two taps longer than this starts a new series. */
 const TAP_RESET_MS = 2000;
-/** Tap tempo uses the average of the last intervals. */
+/** Tap tempo uses the average of the last intervals (steady, evens out inexact taps) … */
 const TAP_INTERVALS = 4;
+/** … but only of the last ones while the taps get faster or slower (follows at once). */
+const TAP_INTERVALS_CHANGING = 2;
+/** The taps get faster or slower if the last two intervals differ this much from the two before. */
+const TAP_CHANGE = 0.04;
+
+/** Tempo of a series of taps (times in ms, at least two). @param {number[]} taps */
+export function tappedBpm(taps) {
+  const average = (count) => {
+    const n = Math.min(count, taps.length - 1);
+    return (taps[taps.length - 1] - taps[taps.length - 1 - n]) / n;
+  };
+  const steady = average(TAP_INTERVALS);
+  if (taps.length <= TAP_INTERVALS) return 60000 / steady;
+  const recent = average(TAP_INTERVALS_CHANGING);
+  const before = 2 * steady - recent; // average of the two intervals before
+  return 60000 / (Math.abs(recent / before - 1) > TAP_CHANGE ? recent : steady);
+}
 
 /** Index of the available value nearest to `bpm`. */
 export function nearestIndex(bpm) {
@@ -78,10 +95,11 @@ export function formatBpm(bpm) {
  *   range: HTMLInputElement,
  *   down: HTMLButtonElement,
  *   up: HTMLButtonElement,
+ *   audibleTime: (performanceTime: number) => number,
  *   onChange?: (bpm: number) => void,
  * }} options
  */
-export function setupTempo({ player, field, value, range, down, up, onChange }) {
+export function setupTempo({ player, field, value, range, down, up, audibleTime, onChange }) {
   let bpm = DEFAULT_BPM;
   /** Times (ms) of the current series of taps. @type {number[]} */
   let taps = [];
@@ -91,18 +109,18 @@ export function setupTempo({ player, field, value, range, down, up, onChange }) 
   let gesture = null;
   const slider = range.closest('.form-range') ?? range.parentElement;
 
-  /** Plays and shows `newBpm` without touching a running ramp. */
-  function applyBpm(newBpm) {
+  /** Plays and shows `newBpm` without touching a running ramp. `tapTime`: see RhythmPlayer.setBpm. */
+  function applyBpm(newBpm, tapTime) {
     bpm = Math.min(MAX_BPM, Math.max(MIN_BPM, newBpm));
-    player.setBpm(bpm);
+    player.setBpm(bpm, tapTime);
     render();
     onChange?.(bpm);
   }
 
   /** Sets the tempo at once (ends a running ramp where it is). */
-  function setBpm(newBpm) {
+  function setBpm(newBpm, tapTime) {
     cancelRamp();
-    applyBpm(newBpm);
+    applyBpm(newBpm, tapTime);
   }
 
   /** Glides to `target` over RAMP_MS while a rhythm plays, otherwise sets it at once. */
@@ -266,8 +284,9 @@ export function setupTempo({ player, field, value, range, down, up, onChange }) 
     }
     taps.push(time);
     if (taps.length > TAP_INTERVALS + 1) taps.shift();
-    const average = (taps[taps.length - 1] - taps[0]) / (taps.length - 1);
-    setBpm(60000 / average);
+    // Two taps only set the tempo. From the third one on, the beat follows the taps
+    // too; otherwise it would fall behind while speeding up by tapping.
+    setBpm(tappedBpm(taps), taps.length > 2 ? audibleTime(time) : undefined);
   }
 
   setBpm(bpm);
@@ -276,5 +295,7 @@ export function setupTempo({ player, field, value, range, down, up, onChange }) 
     get bpm() {
       return bpm;
     },
+    /** Tap tempo from elsewhere (js/keyboard.js); `time` is the event's timeStamp. */
+    tap,
   };
 }
