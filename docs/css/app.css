@@ -27,8 +27,13 @@
 
 :root {
   /* Light design only: no dark scrollbars or form controls. On :root, because
-     Bootstrap's own :root rule is not in a layer and would win over html. */
+     Bootstrap's own :root rule is not in a layer and would win over html.
+     "only" also keeps browsers from darkening the page by themselves (Adaptive
+     Dark Mode in Safari 27.3+, Auto Dark Theme in Chrome on Android); the first
+     line is for browsers that do not know it. */
   color-scheme: light;
+  color-scheme: only light;
+  --bs-shadow-strength: 1; /* Bootstrap raises it when the device is in dark mode */
 
   --bb-cream: #FBF1E3;
   --bb-cream-light: #FFF8EE;
@@ -803,8 +808,7 @@ input {
 /* ---------- Menu dialogs (About, Report a problem, Donate; see js/menu.js) ----------
  * Bootstrap's dialog with app colours: card like menu and banners (variant A),
  * About with a lotus head (variant C). All colours are set here as plain values,
- * because Bootstrap uses light-dark() (Safari 17.5+) and older Safari does not
- * pass custom properties to ::backdrop (CONCEPT.md, section 9).
+ * because older Safari does not pass custom properties to ::backdrop (CONCEPT.md, section 9).
  */
 
 .bb-dialog {
